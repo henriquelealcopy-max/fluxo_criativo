@@ -86,6 +86,17 @@ tr.linha-extra td{color:var(--muted);font-style:italic}
 .status{font-size:12px;color:var(--muted)}
 .status.ativa{color:var(--pos);font-weight:600}
 .tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 7px}
+.abas{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line)}
+.abas button{background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;padding:8px 14px;cursor:pointer;font-weight:600;color:var(--muted)}
+.abas button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.abas button:focus-visible,th.ord:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.aba-corpo{display:grid;gap:18px;min-width:0}
+section.painel{grid-template-columns:minmax(0,1fr)}
+.secao-cab .grupo{min-width:0;max-width:100%}
+#cri-camp{min-width:0;max-width:100%;text-overflow:ellipsis}
+.pill{display:inline-block;font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.pill.bom{color:var(--pos);background:var(--pos-soft)}.pill.atencao{color:var(--warn);background:var(--warn-soft)}.pill.ruim{color:var(--neg);background:var(--neg-soft)}.pill.neutro{color:var(--muted);background:var(--surface-2)}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);align-items:center}
 .funil{display:grid;gap:8px}
 .etapa{display:grid;grid-template-columns:72px minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.6fr);gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .etapa.alerta{border-color:var(--warn);background:var(--warn-soft)}
@@ -131,7 +142,7 @@ details.diag pre{white-space:pre-wrap;word-break:break-word;font-size:12px;backg
 <div class="pagina">
   <header class="topo">
     <div class="topo-linha">
-      <div class="marca"><h1 id="titulo">Dashboard de Tráfego</h1><span class="selo" id="selo-demo" hidden>Dados de demonstração</span></div>
+      <div class="marca"><h1 id="titulo">Dashboard de Tráfego</h1><span class="selo" id="selo-demo" hidden>Dados de demonstração</span><span class="tag" id="selo-filtro" hidden></span></div>
       <div class="acoes"><span class="small muted num" id="ultima"></span><button class="btn btn-pri" id="atualizar" type="button">Atualizar dados</button></div>
     </div>
     <div class="filtros">
@@ -146,6 +157,12 @@ details.diag pre{white-space:pre-wrap;word-break:break-word;font-size:12px;backg
 
   <div class="estado" id="estado"></div>
 
+  <nav class="abas" id="abas" role="tablist" aria-label="Seções do dashboard" hidden>
+    <button type="button" role="tab" id="aba-btn-geral" data-aba="geral" aria-controls="aba-geral" aria-selected="true">Visão geral</button>
+    <button type="button" role="tab" id="aba-btn-criativos" data-aba="criativos" aria-controls="aba-criativos" aria-selected="false" tabindex="-1">Criativos</button>
+  </nav>
+
+  <div class="aba-corpo" id="aba-geral" role="tabpanel" aria-labelledby="aba-btn-geral">
   <section class="painel" id="sec-geral" aria-labelledby="h-geral">
     <div class="secao-cab"><h2 id="h-geral">Visão geral</h2><span class="small muted" id="geral-comp"></span></div>
     <div class="cards" id="cards-1"></div>
@@ -181,6 +198,26 @@ details.diag pre{white-space:pre-wrap;word-break:break-word;font-size:12px;backg
     <div class="leitura" id="dia-leitura"></div>
     <div class="tabela-wrap"><table><thead><tr id="dia-cab"></tr></thead><tbody id="dia-tab"></tbody></table></div>
   </section>
+  </div>
+
+  <div class="aba-corpo" id="aba-criativos" role="tabpanel" aria-labelledby="aba-btn-criativos" hidden>
+  <section class="painel" id="sec-criativos" aria-labelledby="h-cri">
+    <div class="secao-cab"><h2 id="h-cri">Criativos</h2><div class="grupo"><span class="grupo-rot">Campanha</span><select id="cri-camp" aria-label="Campanha dos criativos"></select></div></div>
+    <p class="small muted" id="cri-sub" style="margin:0"></p>
+    <div class="cards" id="cri-cards"></div>
+  </section>
+
+  <section class="painel" id="sec-cri-grupo" aria-labelledby="h-cri-grupo">
+    <div class="secao-cab"><h2 id="h-cri-grupo">Comparativo</h2><div class="grupo"><span class="grupo-rot">Agrupar por</span><span class="seg" id="cri-agrupa"></span></div></div>
+    <div class="tabela-wrap"><table><thead><tr id="cri-grupo-cab"></tr></thead><tbody id="cri-grupo-tab"></tbody></table></div>
+  </section>
+
+  <section class="painel" id="sec-cri-tabela" aria-labelledby="h-cri-tab">
+    <div class="secao-cab"><h2 id="h-cri-tab">Todos os criativos</h2><span class="small muted">Clique no nome para ver o detalhe do anúncio. Clique no título da coluna para ordenar.</span></div>
+    <div class="legenda" id="cri-legenda"></div>
+    <div class="tabela-wrap"><table><thead><tr id="cri-cab"></tr></thead><tbody id="cri-corpo"></tbody></table></div>
+  </section>
+  </div>
 
   <section class="painel">
     <details class="notas"><summary>Como cada número é calculado e de onde ele vem</summary><dl id="notas"></dl></details>
@@ -253,6 +290,22 @@ function toast(msg) {
 let D = null;
 // Fotografia para o analisador: a página leva o D dentro dela e não chama conector nem banco.
 const FOTO = CONFIG.fotografia || null;
+// Filtro de campanhas (config "filtro_campanhas"): o painel considera só as campanhas cujo nome
+// começa com um dos textos. Os números brutos continuam guardados inteiros; o filtro vale na tela.
+const FILTRO = (CONFIG.filtroCampanhas || []).map((t) => String(t).trim()).filter(Boolean);
+const nomeNoFiltro = (n) => { const x = String(n || "").trim().toLowerCase(); return FILTRO.some((p) => x.startsWith(p.toLowerCase())); };
+function filtrarCampanhas(dados) {
+  if (!FILTRO.length || !dados) return dados;
+  const ids = new Set((dados.campanhas || []).filter((c) => nomeNoFiltro(c.nome)).map((c) => c.id));
+  return Object.assign({}, dados, {
+    campanhas: (dados.campanhas || []).filter((c) => ids.has(c.id)),
+    conjuntos: (dados.conjuntos || []).filter((s) => ids.has(s.campanha)),
+    anuncios: (dados.anuncios || []).filter((a) => ids.has(a.campanha)),
+    metaDiaCamp: (dados.metaDiaCamp || []).filter((r) => ids.has(r.camp)),
+    metaDiaAd: (dados.metaDiaAd || []).filter((r) => ids.has(r.camp)),
+    filtrado: true,
+  });
+}
 const I = {};
 function indexar() {
   I.camp = new Map(D.campanhas.map((c) => [c.id, c]));
@@ -293,7 +346,8 @@ function horasVisiveis() {
 const hoje = () => D.hoje;
 
 // ============================================================ estado da tela
-const S = { periodo: store.get("dt_periodo") || "7d", de: null, ate: null, conta: "todas", modo: null, fat: store.get("dt_fat") || "liquido", erro: null, ordem: { col: "g", dir: -1 }, abertas: new Set(), gaveta: null, metricaDia: "fat", metricaGaveta: "roas" };
+const S = { periodo: store.get("dt_periodo") || "7d", de: null, ate: null, conta: "todas", modo: null, fat: store.get("dt_fat") || "liquido", erro: null, ordem: { col: "g", dir: -1 }, abertas: new Set(), gaveta: null, metricaDia: "fat", metricaGaveta: "roas",
+  aba: store.get("dt_aba") === "criativos" ? "criativos" : "geral", ordemCri: { col: "g", dir: -1 }, campCri: "todas", agrupaCri: store.get("dt_agrupa") === "angulo" ? "angulo" : "formato" };
 const ATALHOS = [["hoje", "Hoje"], ["ontem", "Ontem"], ["7d", "7 dias"], ["14d", "14 dias"], ["30d", "30 dias"]];
 function intervalo(p) {
   const t = hoje();
@@ -458,6 +512,8 @@ function renderTopo() {
   $("#selo-demo").hidden = !D.demo && !D.gravado && !FOTO;
   if (FOTO) $("#selo-demo").textContent = "Fotografia";
   else if (D.gravado) $("#selo-demo").textContent = "Dados gravados";
+  $("#selo-filtro").hidden = !D.filtrado;
+  if (D.filtrado) $("#selo-filtro").textContent = "Campanhas que começam com " + FILTRO.map((p) => "“" + p + "”").join(" ou ");
   const partes = [];
   if (D.atualizadoEm) partes.push((FOTO ? "Números da Meta de " : D.gravado ? "Números da Meta buscados em " : "Meta atualizada em ") + D.atualizadoEm);
   if (D.checkout && D.vendasEm) partes.push("Vendas da " + D.checkout.plataforma + " buscadas em " + D.vendasEm);
@@ -481,6 +537,7 @@ function renderTopo() {
   else if (!ck) av.unshift("Compras e faturamento como a Meta registra pelo pixel, na janela de atribuição da conta. Com as vendas do checkout ligadas, o painel mostra o valor líquido, o bump, o upsell e a origem de cada venda.");
   else if (S.modo === "pixel") av.unshift("Modo pixel: compras e faturamento como a Meta registra (valor bruto do pixel). Bump e upsell continuam vindo do checkout.");
   if (ck && S.modo === "todas" && S.conta !== "todas") av.unshift("Com uma conta escolhida, vendas orgânicas e sem rastreio ficam de fora: elas não pertencem a nenhuma conta.");
+  if (D.filtrado) av.unshift("O painel considera só as campanhas cujo nome começa com " + FILTRO.map((p) => "“" + p + "”").join(" ou ") + ". As outras campanhas da conta ficam fora de todos os números. O ritmo de hoje fica escondido, porque a Meta entrega o gasto por hora só da conta inteira." + (D.campanhas.length ? "" : " Nenhuma campanha da conta tem esse começo de nome."));
   const fora = D.contas.filter((c) => c.moeda && c.moeda !== D.moedaPrincipal);
   if (S.conta === "todas" && fora.length) av.push((fora.length === 1 ? "A conta " + fora[0].nome + " usa " + fora[0].moeda + " e fica" : "As contas " + fora.map((c) => c.nome + " (" + c.moeda + ")").join(", ") + " ficam") + " fora do total, para não somar moedas diferentes. Para ver " + (fora.length === 1 ? "os números dela, escolha a conta" : "os números delas, escolha cada conta") + " no seletor.");
   const vaTopo = vendasAte();
@@ -701,7 +758,8 @@ function diasDoPeriodo() { const r = []; for (let d = S.de; d <= S.ate; d = soma
 // ============================================================ ritmo de hoje
 function renderRitmo() {
   const t = hoje(), horas = S.horas.g, sec = $("#sec-ritmo");
-  sec.hidden = !horas[t];
+  // Com filtro de campanhas o ritmo fica escondido: a Meta só entrega o gasto por hora da conta inteira.
+  sec.hidden = !horas[t] || !!D.filtrado;
   if (sec.hidden) return;
   const H = ok(D.horaAtual) ? D.horaAtual : 23;
   const dias = Object.keys(horas).sort().reverse().slice(0, 8);
@@ -895,6 +953,173 @@ function renderGaveta() {
   const f = camada.querySelector("[data-fecha].btn"); if (f) f.focus();
 }
 
+// ============================================================ criativos
+// Aba com cada anúncio (criativo) lado a lado: atenção (CTR, CPM), clique que vira visita,
+// visita que vira checkout e compra. Formato e ângulo saem do nome do anúncio ("AD - ângulo - formato").
+const FORMATOS = [[/carross|carousel/i, "Carrossel"], [/v(?:[ií]|\uFFFD+)?d?eo\b|video|reels?/i, "Vídeo"], [/imagem|\bimg\b|est[aá]tico|\bfoto\b/i, "Imagem"]];
+function formatoDe(nome) { const f = FORMATOS.find(([re]) => re.test(nome || "")); return f ? f[1] : "Outro"; }
+function anguloDe(nome) { const p = String(nome || "").split(/\s+-\s+/); return p.length >= 3 && /^AD$/i.test(p[0].trim()) ? p[1].trim() : "Sem ângulo no nome"; }
+function campCurta(nome) {
+  if (D.filtrado) {
+    // Tira do nome o trecho comum do filtro (o menor que aparece nele) e deixa o que diferencia a campanha.
+    const n = String(nome).trim(), baixo = n.toLowerCase();
+    const p = FILTRO.filter((x) => baixo.includes(x.toLowerCase())).sort((a, b) => a.length - b.length)[0];
+    if (p) {
+      const i = baixo.indexOf(p.toLowerCase());
+      const resto = (n.slice(0, i) + " - " + n.slice(i + p.length)).replace(/(\s*-\s*){2,}/g, " - ").replace(/^[\s\-–—·|:]+|[\s\-–—·|:]+$/g, "");
+      if (resto) return resto;
+    }
+  }
+  return String(nome).length > 30 ? String(nome).slice(0, 29) + "…" : String(nome);
+}
+const NOTA_SINAL = { bom: 3, atencao: 2, neutro: 1, ruim: 0 };
+function sinalCriativo(m, ticketRef) {
+  if (S.res) {
+    if (m.rs > 0) return ["bom", "Gera resultado"];
+    if (m.i < 1000) return ["neutro", "Pouco dado"];
+    if (ok(m.ctr) && m.ctr < META.ctr_link_minimo) return ["ruim", "CTR baixo"];
+    return ["atencao", "Clica, sem resultado"];
+  }
+  if (m.compras > 0) {
+    if (ok(m.roas) && m.roas >= META.roas_bom) return ["bom", "Vendendo"];
+    if (ok(m.roas) && m.roas < 1) return ["ruim", "Vende abaixo do custo"];
+    return ["atencao", "Vende, ROAS abaixo da meta"];
+  }
+  if (m.i < 1000) return ["neutro", "Pouco dado"];
+  if (ok(ticketRef) && m.g >= ticketRef) return ["ruim", "Gastou 1 ticket sem vender"];
+  if (ok(m.ctr) && m.ctr < META.ctr_link_minimo) return ["ruim", "CTR baixo"];
+  if (m.c >= 20 && ok(m.taxaVisita) && m.taxaVisita < 60) return ["atencao", "Clique não vira visita"];
+  if (m.ic > 0) return ["atencao", "Checkout sem compra"];
+  return ["atencao", "Clica, ainda sem venda"];
+}
+function derivados(x) {
+  x.cpm = div(x.g * 1000, x.i); x.ctr = x.i ? x.c / x.i * 100 : null; x.cpc = div(x.g, x.c); x.cpv = div(x.g, x.v);
+  x.cpic = div(x.g, x.ic); x.cpa = div(x.g, x.compras); x.roas = div(x.fat, x.g); x.ticket = div(x.fat, x.compras);
+  x.conv = x.v ? x.compras / x.v * 100 : null; x.taxaVisita = x.c ? x.v / x.c * 100 : null; x.taxaCk = x.v ? x.ic / x.v * 100 : null;
+  x.cpr = div(x.g, x.rs); x.taxaRes = x.c ? x.rs / x.c * 100 : null; x.freq = null;
+  return x;
+}
+function colsCri() {
+  const base = [
+    { k: "nome", rot: "Criativo", ord: false },
+    { k: "sinal", rot: "Sinal", esq: true, v: (r) => r.nota, f: (r) => (r.sinal ? '<span class="pill ' + r.sinal[0] + '">' + esc(r.sinal[1]) + "</span>" : ""), dica: "Leitura rápida do criativo no período. A legenda acima da tabela explica cada sinal." },
+    { k: "formato", rot: "Formato", esq: true, ord: false, f: (r) => esc(r.formato || "") },
+    colDe("g"),
+    { k: "pct", rot: "% do invest.", v: (r) => r.pct, f: (r) => (ok(r.pct) ? '<span class="barra-pct" style="width:' + Math.max(2, Math.round(r.pct * 0.5)) + 'px"></span>' + F.pct(r.pct) : VAZIO), dica: "Parte do investimento dos criativos listados que foi para este." },
+    { k: "i", rot: "Impressões", v: (r) => r.m.i, f: (r) => F.num(r.m.i) },
+    colDe("freq"), colDe("cpm"),
+    { k: "c", rot: "Cliques no link", v: (r) => r.m.c, f: (r) => F.num(r.m.c) },
+    colDe("ctr"), colDe("cpc"),
+    { k: "v", rot: "Visitas", v: (r) => r.m.v, f: (r) => F.num(r.m.v), dica: "Visualizações da página de destino registradas pela Meta." },
+    { k: "taxaVisita", rot: "Visitas por clique", v: (r) => r.m.taxaVisita, f: (r) => F.pct(r.m.taxaVisita) + (ok(r.m.taxaVisita) && r.m.c >= 20 && r.m.taxaVisita < 60 ? '<span class="ind atencao" title="Menos de 60% dos cliques chegaram a carregar a página"></span>' : ""), dica: "Visitas ÷ cliques no link: quantos cliques chegaram a carregar a página. Abaixo de 60% costuma ser página lenta ou clique sem intenção." },
+    colDe("cpv"),
+  ];
+  if (S.res) return base.concat([
+    { k: "rs", rot: "Resultados", v: (r) => r.m.rs, f: (r) => F.num(r.m.rs) },
+    { k: "cpr", rot: "Custo por resultado", v: (r) => r.m.cpr, f: (r) => F.moeda(r.m.cpr), dica: "Investimento ÷ resultados." },
+    { k: "taxaRes", rot: "Taxa de resultado", v: (r) => r.m.taxaRes, f: (r) => F.pct(r.m.taxaRes), dica: "Resultados ÷ cliques no link." },
+  ]);
+  return base.concat([
+    { k: "ic", rot: "Checkouts", v: (r) => r.m.ic, f: (r) => F.num(r.m.ic), dica: "Checkouts iniciados que a Meta atribui a este anúncio (pixel)." },
+    colDe("cpic"),
+    { k: "taxaCk", rot: "Checkout por visita", v: (r) => r.m.taxaCk, f: (r) => F.pct(r.m.taxaCk), dica: "Checkouts iniciados ÷ visitas na página." },
+    colDe("compras"), colDe("cpa"),
+    { k: "fat", rot: "Faturamento", v: (r) => r.m.fat, f: (r) => F.moeda(r.m.fat), dica: "Faturamento atribuído a este anúncio." },
+    colDe("roas"), colDe("conv"),
+  ]);
+}
+function legendaCri() {
+  const it = S.res
+    ? [["bom", "Gera resultado", "teve resultado no período"], ["ruim", "CTR baixo", "CTR do link abaixo de " + fmt2.format(META.ctr_link_minimo) + "%"], ["atencao", "Clica, sem resultado", "tem clique, ainda sem resultado"], ["neutro", "Pouco dado", "menos de 1.000 impressões"]]
+    : [["bom", "Vendendo", "ROAS de " + fmt2.format(META.roas_bom) + " ou mais"], ["atencao", "Vende, ROAS abaixo da meta", "vendeu, com ROAS entre 1 e " + fmt2.format(META.roas_bom)], ["ruim", "Vende abaixo do custo", "vendeu com ROAS abaixo de 1"],
+      ["ruim", "Gastou 1 ticket sem vender", "investimento já passou do ticket médio sem compra"], ["ruim", "CTR baixo", "CTR do link abaixo de " + fmt2.format(META.ctr_link_minimo) + "%"], ["atencao", "Clique não vira visita", "menos de 60% dos cliques carregaram a página"],
+      ["atencao", "Checkout sem compra", "iniciou checkout, ainda sem compra"], ["atencao", "Clica, ainda sem venda", "tem clique e visita, sem checkout"], ["neutro", "Pouco dado", "menos de 1.000 impressões"]];
+  return it.map(([c, r, t]) => '<span><span class="pill ' + c + '">' + esc(r) + "</span> " + esc(t) + "</span>").join("");
+}
+function renderCriativos() {
+  if (!D) return;
+  const camps = D.campanhas.filter((c) => contaOk(c.conta));
+  if (S.campCri !== "todas" && !camps.some((c) => c.id === S.campCri)) S.campCri = "todas";
+  $("#cri-camp").innerHTML = [["todas", "Todas as campanhas" + (D.filtrado ? " do filtro" : "")]].concat(camps.map((c) => [c.id, c.nome])).map(([v, r]) => '<option value="' + esc(v) + '"' + (S.campCri === v ? " selected" : "") + ">" + esc(r) + "</option>").join("");
+  const alvoCamp = S.campCri === "todas" ? null : S.campCri;
+  const ticketRef = (alvoCamp ? aggV(S.de, S.ate, { camp: alvoCamp }) : aggV(S.de, S.ate)).ticket;
+  let rows = D.anuncios.filter((a) => (!alvoCamp || a.campanha === alvoCamp) && I.camp.has(a.campanha) && contaOk(I.camp.get(a.campanha).conta)).map((a) => {
+    const m = aggV(S.de, S.ate, { ad: a.id });
+    m.taxaVisita = m.c ? m.v / m.c * 100 : null; m.taxaCk = m.v ? m.ic / m.v * 100 : null;
+    return { id: a.id, nome: a.nome, status: a.status, camp: I.camp.get(a.campanha), conj: (I.conj.get(a.conjunto) || {}).nome, formato: formatoDe(a.nome), angulo: anguloDe(a.nome), m, ticketRef };
+  });
+  const entregou = (r) => r.m.g > 0 || r.m.compras > 0 || r.m.rs > 0;
+  const semEntrega = rows.filter((r) => !entregou(r) && ativo(r.status)).length;
+  rows = rows.filter(entregou);
+  const totG = rows.reduce((s, r) => s + r.m.g, 0);
+  rows.forEach((r) => { r.pct = totG ? r.m.g / totG * 100 : null; r.sinal = sinalCriativo(r.m, ticketRef); r.nota = NOTA_SINAL[r.sinal[0]]; });
+  $("#cri-sub").textContent = "Período: " + (S.de === S.ate ? dataBR(S.de) : dataBR(S.de) + " a " + dataBR(S.ate)) + " · " + rows.length + (rows.length === 1 ? " criativo com entrega" : " criativos com entrega") + (semEntrega ? " · " + semEntrega + (semEntrega === 1 ? " ativo sem entrega no período" : " ativos sem entrega no período") : "") + ".";
+
+  // Destaques
+  const melhor = (lista, f, menor) => lista.filter((r) => ok(f(r))).sort((a, b) => (menor ? f(a) - f(b) : f(b) - f(a)))[0];
+  const sub = (r, extra) => (r ? '<span style="overflow-wrap:anywhere">' + esc(r.nome) + "</span>" + (extra ? " · " + extra : "") : "Sem criativo com dado suficiente");
+  const bCtr = melhor(rows.filter((r) => r.m.i >= 1000), (r) => r.m.ctr);
+  const bCpv = melhor(rows.filter((r) => r.m.v >= 10), (r) => r.m.cpv, true);
+  let c4;
+  if (S.res) { const b = melhor(rows.filter((r) => r.m.rs > 0), (r) => r.m.cpr, true); c4 = card("Menor custo por resultado", "Entre os criativos com resultado no período.", b ? F.moeda(b.m.cpr) : VAZIO, sub(b, b ? F.num(b.m.rs) + " resultados" : "")); }
+  else if (rows.some((r) => r.m.compras > 0)) { const b = melhor(rows.filter((r) => r.m.compras > 0), (r) => r.m.cpa, true); c4 = card("Menor custo por compra", "Entre os criativos com compra atribuída no período.", b ? F.moeda(b.m.cpa) : VAZIO, sub(b, b ? F.num(b.m.compras) + (b.m.compras === 1 ? " compra" : " compras") : "")); }
+  else { const b = melhor(rows.filter((r) => r.m.ic > 0), (r) => r.m.ic); c4 = card("Mais checkouts iniciados", "Nenhum criativo tem compra atribuída no período. Este é o que mais levou pessoas ao checkout.", b ? F.num(b.m.ic) : VAZIO, b ? sub(b, F.moeda(b.m.cpic) + " por checkout") : "Nenhum checkout atribuído no período"); }
+  $("#cri-cards").innerHTML = rows.length
+    ? card("Criativos com entrega", "Anúncios com investimento, compra ou resultado no período escolhido.", F.num(rows.length), "Investimento somado: " + F.moeda(totG)) +
+      card("Melhor CTR do link", "Entre os criativos com pelo menos 1.000 impressões.", bCtr ? F.pct(bCtr.m.ctr) : VAZIO, sub(bCtr, bCtr ? F.num(bCtr.m.i) + " impressões" : "")) +
+      card("Menor custo por visita", "Entre os criativos com pelo menos 10 visitas na página.", bCpv ? F.moeda(bCpv.m.cpv) : VAZIO, sub(bCpv, bCpv ? F.num(bCpv.m.v) + " visitas" : "")) + c4
+    : "";
+
+  // Comparativo por formato ou ângulo
+  const chave = S.agrupaCri === "angulo" ? "angulo" : "formato";
+  $("#cri-agrupa").innerHTML = [["formato", "Formato"], ["angulo", "Ângulo do anúncio"]].map(([k, r]) => '<button type="button" data-g="' + k + '" aria-pressed="' + (S.agrupaCri === k) + '">' + r + "</button>").join("");
+  const grupos = new Map();
+  for (const r of rows) {
+    const k = r[chave];
+    if (!grupos.has(k)) grupos.set(k, { k, n: 0, g: 0, i: 0, c: 0, v: 0, ic: 0, compras: 0, fat: 0, rs: 0 });
+    const x = grupos.get(k); x.n++; x.g += r.m.g; x.i += r.m.i; x.c += r.m.c; x.v += r.m.v; x.ic += r.m.ic || 0; x.compras += r.m.compras || 0; x.fat += r.m.fat || 0; x.rs += r.m.rs || 0;
+  }
+  const gl = [...grupos.values()].map(derivados).sort((a, b) => b.g - a.g);
+  const cabG = [chave === "angulo" ? "Ângulo" : "Formato", "Criativos", "Investimento", "% do invest.", "CPM", "CTR do link", "CPC do link", "Custo por visita"].concat(S.res ? ["Resultados", "Custo por resultado"] : ["Checkouts", "Custo por checkout", "Compras", "CPA", "ROAS"]);
+  $("#cri-grupo-cab").innerHTML = cabG.map((t) => "<th>" + t + "</th>").join("");
+  $("#cri-grupo-tab").innerHTML = gl.length ? gl.map((x) => "<tr><td>" + esc(x.k) + "</td><td>" + F.num(x.n) + "</td><td>" + F.moeda(x.g) + "</td><td>" + F.pct(totG ? x.g / totG * 100 : null) + "</td><td>" + F.moeda(x.cpm) + "</td><td>" + F.pct(x.ctr) + indCtr(x.ctr) + "</td><td>" + F.moeda(x.cpc) + "</td><td>" + F.moeda(x.cpv) + "</td>" +
+    (S.res ? "<td>" + F.num(x.rs) + "</td><td>" + F.moeda(x.cpr) + "</td>" : "<td>" + F.num(x.ic) + "</td><td>" + F.moeda(x.cpic) + "</td><td>" + F.num(x.compras) + "</td><td>" + F.moeda(x.cpa) + "</td><td>" + F.x2(x.roas) + indRoas(x.roas) + "</td>") + "</tr>").join("")
+    : '<tr><td colspan="' + cabG.length + '" class="vazio">Nenhum criativo com entrega no período.</td></tr>';
+
+  // Tabela completa
+  const C = colsCri();
+  $("#cri-legenda").innerHTML = legendaCri();
+  $("#cri-cab").innerHTML = C.map((c) => {
+    const ord = S.ordemCri.col === c.k ? (S.ordemCri.dir > 0 ? "ascending" : "descending") : null;
+    return "<th" + (c.ord === false ? "" : ' class="ord" data-k="' + c.k + '" tabindex="0"') + (c.esq ? ' style="text-align:left"' : "") + (ord ? ' aria-sort="' + ord + '"' : "") + ">" + c.rot + (ord ? (S.ordemCri.dir > 0 ? " ↑" : " ↓") : "") + (c.dica ? " " + info(c.dica) : "") + "</th>";
+  }).join("");
+  const col = C.find((c) => c.k === S.ordemCri.col);
+  if (col && col.v) rows.sort((a, b) => { const x = col.v(a), y = col.v(b); if (!ok(x) && !ok(y)) return 0; if (!ok(x)) return 1; if (!ok(y)) return -1; return (x - y) * S.ordemCri.dir; });
+  let html = rows.map((r) => "<tr>" + C.map((c) => {
+    if (c.k === "nome") return '<td><div class="nome" style="max-width:min(420px,70vw)"><button type="button" class="nome-txt" data-gaveta="ad:' + esc(r.id) + '" title="' + esc(r.nome + " · " + r.camp.nome + (r.conj ? " · conjunto " + r.conj : "")) + '">' + esc(r.nome) + '</button><span class="tag" title="' + esc(r.camp.nome) + '">' + esc(campCurta(r.camp.nome)) + "</span>" + (ativo(r.status) ? "" : '<span class="tag">' + esc(STATUS_TXT[r.status] || r.status || "") + "</span>") + "</div></td>";
+    return "<td" + (c.esq ? ' style="text-align:left"' : "") + ">" + c.f(r) + "</td>";
+  }).join("") + "</tr>").join("");
+  if (rows.length) {
+    const t = { g: 0, i: 0, c: 0, v: 0, ic: 0, compras: 0, fat: 0, rs: 0 };
+    rows.forEach((r) => { t.g += r.m.g; t.i += r.m.i; t.c += r.m.c; t.v += r.m.v; t.ic += r.m.ic || 0; t.compras += r.m.compras || 0; t.fat += r.m.fat || 0; t.rs += r.m.rs || 0; });
+    derivados(t);
+    const linhaT = { m: t, pct: 100, ticketRef: t.ticket };
+    html += '<tr class="total">' + C.map((c) => (c.k === "nome" ? "<td>Total dos criativos</td>" : c.k === "sinal" || c.k === "formato" ? "<td></td>" : "<td>" + c.f(linhaT) + "</td>")).join("") + "</tr>";
+  }
+  $("#cri-corpo").innerHTML = rows.length ? html : '<tr><td colspan="' + C.length + '" class="vazio">Nenhum criativo com entrega no período.</td></tr>';
+}
+function aplicaAba() {
+  $("#aba-geral").hidden = S.aba !== "geral";
+  $("#aba-criativos").hidden = S.aba !== "criativos";
+  document.querySelectorAll("#abas [data-aba]").forEach((b) => { const sel = b.dataset.aba === S.aba; b.setAttribute("aria-selected", String(sel)); b.tabIndex = sel ? 0 : -1; });
+}
+function trocaAba(a) {
+  S.aba = a === "criativos" ? "criativos" : "geral";
+  store.set("dt_aba", S.aba);
+  aplicaAba();
+  if (S.aba === "criativos") renderCriativos();
+}
+
 // ============================================================ notas
 function renderNotas() {
   const ck = temCheckout();
@@ -919,6 +1144,12 @@ function renderNotas() {
     ["Reembolsos", "Venda reembolsada sai do dia em que foi feita na próxima atualização das vendas. O pixel da Meta continua contando a compra."],
   );
   if (!S.res) linhas.push(["Conversão do checkout", "Compras ÷ checkouts iniciados que a Meta atribui aos anúncios."]);
+  if (D.filtrado) linhas.unshift(["Campanhas consideradas", "Só as campanhas cujo nome começa com " + FILTRO.map((p) => "“" + p + "”").join(" ou ") + ". As outras campanhas da conta ficam fora de todos os números. O ritmo de hoje fica escondido, porque a Meta entrega o gasto por hora só da conta inteira; na comparação com o período anterior, o último dia é cortado na mesma hora pela proporção do gasto da conta."]);
+  linhas.push(
+    ["Aba Criativos", "Cada anúncio com entrega no período, com as mesmas métricas das campanhas. O formato (vídeo, imagem, carrossel) e o ângulo saem do nome do anúncio, no padrão “AD - ângulo - formato”. A Meta não entrega métricas de vídeo (visualização de 3 segundos, retenção) para este painel."],
+    ["Visitas por clique", "Visitas na página ÷ cliques no link. Mostra quantos cliques chegaram a carregar a página."],
+    ["Sinais dos criativos", "Leitura automática de cada criativo no período, pelas metas do painel (ROAS bom de " + fmt2.format(META.roas_bom) + ", CTR do link mínimo de " + fmt2.format(META.ctr_link_minimo) + "%). Abaixo de 1.000 impressões, o criativo aparece como “Pouco dado”."],
+  );
   linhas.push(
     ["Dias", "Cada dia segue o fuso da conta de anúncios. O alcance e a frequência são calculados pela Meta e só aparecem nos atalhos de período."],
     ["Período anterior", "Mesmo número de dias, imediatamente antes do período escolhido. Quando o período inclui hoje, o último dia anterior é cortado na mesma hora."],
@@ -936,6 +1167,7 @@ function render() {
   S.horas = horasVisiveis();
   S.res = calcModoRes();
   renderTopo(); renderGeral(); renderOrigem(); renderFunil(); renderRitmo(); renderCampanhas(); renderDias(); renderGaveta(); renderNotas();
+  if (S.aba === "criativos") renderCriativos();
 }
 function liga() {
   $("#atalhos").addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (!b) return; S.periodo = b.dataset.p; store.set("dt_periodo", S.periodo); render(); });
@@ -951,6 +1183,13 @@ function liga() {
     const s = e.target.closest("[data-abre]"); if (s) { const id = s.dataset.abre; S.abertas.has(id) ? S.abertas.delete(id) : S.abertas.add(id); renderCampanhas(); return; }
     const g = e.target.closest("[data-gaveta]"); if (g) { S.gaveta = g.dataset.gaveta; renderGaveta(); }
   });
+  $("#abas").addEventListener("click", (e) => { const b = e.target.closest("[data-aba]"); if (b) trocaAba(b.dataset.aba); });
+  $("#abas").addEventListener("keydown", (e) => { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; e.preventDefault(); trocaAba(S.aba === "geral" ? "criativos" : "geral"); $("#aba-btn-" + S.aba).focus(); });
+  $("#cri-camp").addEventListener("change", (e) => { S.campCri = e.target.value; renderCriativos(); });
+  $("#cri-agrupa").addEventListener("click", (e) => { const b = e.target.closest("[data-g]"); if (!b) return; S.agrupaCri = b.dataset.g; store.set("dt_agrupa", S.agrupaCri); renderCriativos(); });
+  $("#cri-cab").addEventListener("click", (e) => { const th = e.target.closest("th.ord"); if (!th) return; const k = th.dataset.k; S.ordemCri = S.ordemCri.col === k ? { col: k, dir: -S.ordemCri.dir } : { col: k, dir: -1 }; renderCriativos(); });
+  $("#cri-cab").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches("th.ord")) e.target.click(); });
+  $("#cri-corpo").addEventListener("click", (e) => { const g = e.target.closest("[data-gaveta]"); if (g) { S.gaveta = g.dataset.gaveta; renderGaveta(); } });
   $("#camada").addEventListener("click", (e) => { if (e.target.closest("[data-fecha]")) { S.gaveta = null; renderGaveta(); } });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.gaveta) { S.gaveta = null; renderGaveta(); } });
   $("#atualizar").addEventListener("click", () => atualizar(true));
@@ -1101,7 +1340,11 @@ function linhas(payload) { const p = parseP(payload); if (!p) return []; let e =
 function proximo(payload) { const p = parseP(payload) || {}; return (p.pagination && p.pagination.next_cursor) || p.next_cursor || (p.paging && p.paging.next && p.paging.cursors && p.paging.cursors.after) || null; }
 function dim(r, k) { let v = r[k]; if (v == null && r.breakdowns && typeof r.breakdowns === "object") v = r.breakdowns[k]; if (v && typeof v === "object") v = v.value !== undefined ? v.value : null; return v; }
 // Sem este filtro o conector devolve também campanhas e anúncios antigos, sem nenhuma entrega no período.
-const comEntrega = (nivel) => [{ field: nivel + ".impressions", operator: "GREATER_THAN", value: ["0"] }];
+// Com filtro de campanhas, a consulta já pede à Meta só as campanhas do filtro (CONTAIN; a página
+// refina para "começa com"). Conta com muitas campanhas passa do limite de linhas do conector, que
+// devolve o excedente zerado: filtrar na consulta mantém os números completos.
+const comEntrega = (nivel) => [{ field: nivel + ".impressions", operator: "GREATER_THAN", value: ["0"] }]
+  .concat(FILTRO.length ? [{ field: "campaign.name", operator: FILTRO.length > 1 ? "CONTAINS_ANY" : "CONTAIN", value: FILTRO.slice() }] : []);
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const normId = (id) => String(id || "").replace(/^act_/, "");
 function cacheOpt(fresco) { return { cache: fresco ? { staleTime: 300000, gcTime: 86400000, refresh: true } : { staleTime: 300000, gcTime: 86400000 } }; }
@@ -1255,9 +1498,12 @@ async function coletar(fresco) {
     const id = a.ad_account_id;
     D2.contas.push({ id: String(id), nome: a.ad_account_name || String(id), moeda: a.currency || CONFIG.moeda || "BRL" });
     const base = { ad_account_id: id, sort: "amount_spent_descending", limit: 1000 };
-    for (const preset of ["last_30d", "today"]) {
+    // Os 30 dias vão em duas metades: com muitas campanhas ou anúncios, uma consulta só passa do limite de
+    // linhas do conector, que devolve o excedente zerado.
+    const PER = cfg.range ? { "30d (1a metade)": { time_range: JSON.stringify({ since: somaDias(t, -30), until: somaDias(t, -16) }) }, "30d (2a metade)": { time_range: JSON.stringify({ since: somaDias(t, -15), until: somaDias(t, -1) }) }, today: { date_preset: "today" } } : { last_30d: { date_preset: "last_30d" }, today: { date_preset: "today" } };
+    for (const preset of Object.keys(PER)) {
       tarefas.push(async () => {
-        const rs = await todas(Object.assign({}, base, { level: "campaign", date_preset: preset, time_increment: "1", filtering: comEntrega("campaign"), fields: ["name", "effective_status", "daily_budget"].concat(metr) }), fresco, "campanhas por dia " + preset);
+        const rs = await todas(Object.assign({}, base, PER[preset], { level: "campaign", time_increment: "1", filtering: comEntrega("campaign"), fields: ["name", "effective_status", "daily_budget"].concat(metr) }), fresco, "campanhas por dia " + preset);
         for (const r of rs) {
           const cid = String(r.id || r.campaign_id || "");
           if (!cid || (preset !== "today" && String(r.date_start || "").slice(0, 10) === t)) continue;
@@ -1268,7 +1514,7 @@ async function coletar(fresco) {
         }
       });
       tarefas.push(async () => {
-        const rs = await todas(Object.assign({}, base, { level: "ad", date_preset: preset, time_increment: "1", filtering: comEntrega("ad"), fields: ["name", "effective_status"].concat(pais, metr) }), fresco, "anúncios por dia " + preset);
+        const rs = await todas(Object.assign({}, base, PER[preset], { level: "ad", time_increment: "1", filtering: comEntrega("ad"), fields: ["name", "effective_status"].concat(pais, metr) }), fresco, "anúncios por dia " + preset);
         for (const r of rs) {
           const aid = String(r.id || r.ad_id || "");
           if (!aid || (preset !== "today" && String(r.date_start || "").slice(0, 10) === t)) continue;
@@ -1427,7 +1673,11 @@ const PARTE_FOTO = 60000;
 async function guardarFotografia(dados) {
   try {
     const db = window.claude && window.claude.use ? await window.claude.use("db") : null;
-    if (!db) return;
+    if (!db) {
+      if (diag) diag.erros.push("fotografia: o banco do painel não está disponível nesta visualização");
+      if (!CONFIG.demo) toast("Os números apareceram, mas não foram guardados para a fotografia do analisador: o banco do painel não respondeu nesta visualização. Abra o link no claude.ai, logado na sua conta, e clique em Atualizar dados de novo.");
+      return;
+    }
     const chave = (dados.geradoEmIso || dados.atualizadoEm || "") + "|" + (dados.vendasAte || "");
     const antes = await db.doc("fotografia/info").get();
     const velho = antes.exists ? antes.data() : null;
@@ -1447,7 +1697,9 @@ async function guardarFotografia(dados) {
     await db.doc("fotografia/info").set({ geracao, partes: partes.length, chave, fonte: CONFIG.fonte, atualizadoEm: dados.atualizadoEm || null, numerosEmIso });
     if (velho && velho.geracao) for (let n = 1; n <= (velho.partes || 0); n++) await db.doc("fotografia/" + velho.geracao + "-" + n).delete();
   } catch (e) {
-    if (diag) diag.erros.push("fotografia: " + String((e && (e.code || e.message)) || e));
+    const motivo = String((e && (e.code || e.message)) || e);
+    if (diag) diag.erros.push("fotografia: " + motivo);
+    toast("Os números apareceram, mas não foram guardados para a fotografia do analisador (" + motivo.slice(0, 80) + "). Confira em Permissões, no menu do painel, se o banco de dados está liberado, e clique em Atualizar dados de novo.");
   }
 }
 function iniciarFotografia() {
@@ -1458,10 +1710,15 @@ function iniciarFotografia() {
 }
 
 // ============================================================ fluxo da página
-function mostrarSecoes(sim) { ["#sec-geral", "#sec-funil", "#sec-campanhas", "#sec-dias"].forEach((s) => { $(s).hidden = !sim; }); if (!sim) { $("#sec-origem").hidden = true; $("#sec-ritmo").hidden = true; } }
+function mostrarSecoes(sim) {
+  ["#sec-geral", "#sec-funil", "#sec-campanhas", "#sec-dias"].forEach((s) => { $(s).hidden = !sim; });
+  if (!sim) { $("#sec-origem").hidden = true; $("#sec-ritmo").hidden = true; }
+  $("#abas").hidden = !sim;
+  if (sim) aplicaAba(); else { $("#aba-geral").hidden = false; $("#aba-criativos").hidden = true; }
+}
 function estado(html) { $("#estado").innerHTML = html; }
 function usar(dados) {
-  D = dados;
+  D = filtrarCampanhas(dados);
   moeda = D.moeda || moeda; preparaFormatos();
   indexar();
   D.moedaPrincipal = moedaPrincipal();

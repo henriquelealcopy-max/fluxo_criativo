@@ -17,7 +17,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 PRODUTOS_DIR = RAIZ / "meus-produtos"
-MEMORIA_DIR = Path.home() / ".claude" / "projects" / "C--Users-luizh-Documents-fluxo-criativo" / "memory"
+MEMORIA_DIR = Path.home() / ".claude" / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(RAIZ)) / "memory"
 VAULT = Path.home() / "OneDrive" / "Notebook" / "Documents" / "Obsidian Vault" / "Fluxo Criativo"
 NOTEBOOKLM_DIR = RAIZ / "notebooklm-fontes"
 
@@ -32,10 +32,24 @@ PRODUTOS = {
     "instituto-mannah": ("Instituto Mannah", "Instituto Mannah (dados do negócio)"),
     "manual-10-chaves-prosperidade": ("Manual 10 Chaves da Prosperidade", "Manual de Quebra de Contratos Invisíveis de Pobreza"),
     "seja-uma-ima-de-dinheiro": ("Seja uma Imã de Dinheiro", "Seja uma Imã de Dinheiro"),
+    "jornada-ativa-e-atraia": ("Jornada Ativa e Atraia", "Jornada Ativa e Atraia"),
     "workshop-magia-da-prosperidade": ("Workshop Magia da Prosperidade", "Workshop Magia da Prosperidade"),
     "Conteudo-Viral": ("Conteúdo Viral", "Conteúdo Viral (Instagram da Adriana)"),
     "renan-camboim": ("Renan Camboim", "Renan Camboim (cliente)"),
 }
+
+
+def incluir_produtos_novos():
+    """Produto criado depois desta lista entra sozinho, com o nome do nome.txt."""
+    for pasta in sorted(PRODUTOS_DIR.iterdir()) if PRODUTOS_DIR.exists() else []:
+        if not pasta.is_dir() or pasta.name.startswith("_") or pasta.name in PRODUTOS or not (pasta / "nome.txt").exists():
+            continue
+        nome = (pasta / "nome.txt").read_text(encoding="utf-8", errors="replace").strip().splitlines()
+        nome = nome[0].strip() if nome else pasta.name
+        PRODUTOS[pasta.name] = (re.sub(r'[\\/:*?"<>|]+', " ", nome).strip(" ."), nome)
+
+
+incluir_produtos_novos()
 
 # Trechos de caminho ignorados: saídas geradas, mídia, curso de terceiros e material bruto duplicado.
 IGNORAR = (

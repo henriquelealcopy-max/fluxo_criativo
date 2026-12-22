@@ -36,6 +36,8 @@ def config_da_pagina(cfg, demo):
         "moeda": cfg.get("moeda") or "BRL",
         "janelaDias": 30,
         "metas": {**PADRAO, **(cfg.get("metas") or {})},
+        # Só as campanhas cujo nome começa com um destes textos entram no painel (lista vazia: todas).
+        "filtroCampanhas": [str(t).strip() for t in cfg.get("filtro_campanhas") or [] if str(t).strip()],
         "checkout": {
             "plataforma": ck.get("plataforma") or "Hotmart",
             "bumps": [{"id": str(b["id"]), "nome": b.get("nome") or str(b["id"])} for b in ck.get("bumps") or []],
@@ -87,7 +89,9 @@ def main():
     if a.fotografia:
         dados = json.dumps(ler_fotografia(a.fotografia), ensure_ascii=False, separators=(",", ":"))
         # "</script>" ou "<!--" num nome de campanha quebraria a tag script no meio dos dados.
-        bloco += "CONFIG.fotografia = " + dados.replace("<", "\\u003c") + ";\n"
+        # Nome de anúncio com acento já quebrado na Meta traz o caractere U+FFFD, que a publicação recusa:
+        # vai como escape, e a página mostra o mesmo texto.
+        bloco += "CONFIG.fotografia = " + dados.replace("<", "\\u003c").replace("\ufffd", "\\ufffd") + ";\n"
     bloco += "/*CONFIG_FIM*/"
     novo, n = re.subn(r"/\*CONFIG_INICIO\*/.*?/\*CONFIG_FIM\*/", lambda _: bloco, html, flags=re.S)
     if n != 1:

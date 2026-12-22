@@ -4,32 +4,98 @@
     {
       "name": "pagina-aniversario-mannah",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8765", "--directory", "meus-produtos/Mannah-quantec/entregas/paginas/aniversario-1-ano"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8765",
+        "--directory",
+        "meus-produtos/Mannah-quantec/entregas/paginas/aniversario-1-ano"
+      ],
       "port": 8765
     },
     {
       "name": "pagina-imersao-fluxos-dinheiro",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8766", "--directory", "meus-produtos/imersao-maquina-fluxos-dinheiro/entregas/paginas"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8766",
+        "--directory",
+        "meus-produtos/imersao-maquina-fluxos-dinheiro/entregas/paginas"
+      ],
       "port": 8766
     },
     {
       "name": "pagina-seja-ima-dinheiro",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8767", "--directory", "C:/Users/luizh/Documents/fluxo-criativo/meus-produtos/seja-uma-ima-de-dinheiro/entregas/paginas"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8767",
+        "--directory",
+        "C:/Users/luizh/Documents/fluxo-criativo/meus-produtos/seja-uma-ima-de-dinheiro/entregas/paginas"
+      ],
       "port": 8767
     },
     {
       "name": "pagina-imersao-radiestesia-5d",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8768", "--directory", "C:/Users/luizh/Documents/fluxo-criativo/meus-produtos/imersao-radiestesia-holografica-5d/entregas/paginas"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8768",
+        "--directory",
+        "C:/Users/luizh/Documents/fluxo-criativo/meus-produtos/imersao-radiestesia-holografica-5d/entregas/paginas"
+      ],
       "port": 8768
     },
     {
       "name": "painel-ca06",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8769", "--directory", "C:/Users/luizh/Documents/fluxo-criativo/meus-produtos/Mannah-quantec/entregas/trafego/painel-ca06"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8769",
+        "--directory",
+        "C:/Users/luizh/Documents/fluxo-criativo/meus-produtos/Mannah-quantec/entregas/trafego/painel-ca06"
+      ],
       "port": 8769
+    },
+    {
+      "name": "pagina-grupo-vip-black-2026",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8770",
+        "--directory",
+        "C:/Users/luizh/Documents/fluxo-criativo/meus-produtos/instituto-mannah/entregas/paginas/grupo-vip-black-friday-2026"
+      ],
+      "port": 8770
+    },
+    {
+      "name": "pagina-kit-terapeuta-sucesso-2",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8771",
+        "--directory",
+        "C:/Users/luizh/Documents/fluxo-criativo/meus-produtos/instituto-mannah/entregas/paginas/kit-terapeuta-sucesso-2"
+      ],
+      "port": 8771
+    },
+    {
+      "name": "pagina-reset-energetico",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8790",
+        "--directory",
+        "meus-produtos/a-ultima-camada/entregas/paginas"
+      ],
+      "port": 8790
     }
   ]
 }

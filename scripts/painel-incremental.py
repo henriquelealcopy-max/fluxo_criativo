@@ -219,6 +219,12 @@ def extrair_titulo_produto(perfil_texto: str, slug: str) -> str:
                 return titulo.split(sep, 1)[1].strip()
         if not titulo.lower().startswith("perfil"):
             return titulo
+    # Produto recém-criado, ainda sem perfil.md: usa o nome.txt (com acentos), como o painel-atualizar.
+    nome_txt = PRODUTOS_DIR / slug / "nome.txt"
+    if nome_txt.exists():
+        nome = nome_txt.read_text(encoding="utf-8").strip()
+        if nome:
+            return nome
     return slug.replace("-", " ").title()
 
 

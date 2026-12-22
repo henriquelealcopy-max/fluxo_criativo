@@ -49,6 +49,8 @@
 | Gerar copy de anúncio (18 tipos, Mandala) | 2 a 3 minutos | minutos |
 | Gerar sequência de emails (5 a 7 emails) | 2 a 3 minutos | minutos |
 | Gerar carrossel (10 slides) | cerca de 60 segundos | segundos |
+| Gerar roteiro de criativo em vídeo (Schwartz): roteiro, 2 ganchos e legenda | cerca de 90 segundos | segundos |
+| Gerar roteiro unificado (copy-conteudov2): 5 ganchos, roteiro, direção visual e legenda | cerca de 90 segundos | segundos |
 | Gerar 110 bullets (11 técnicas, com os 10 quentes) | 3 a 5 minutos | minutos |
 
 ---
@@ -101,6 +103,17 @@
 | Buscar os números da Meta pelo App e atualizar o dashboard | cerca de 60 segundos | segundos |
 | Ajustar o dashboard de tráfego ao vivo (editar e publicar de novo) | cerca de 90 segundos | segundos |
 | Tirar e publicar a fotografia do dashboard para o analisador | cerca de 60 segundos | segundos |
+
+---
+
+## Auditoria de Lançamento (/auditoria-lancamento)
+
+| Operação | Tempo estimado | Unidade |
+|----------|----------------|---------|
+| Coletar os dados e montar a auditoria (etapa tudo: Meta, Hotmart, criativos e relatórios) | 2 a 3 minutos | minutos |
+| Escrever a análise dos criativos campeões e refazer os relatórios | 2 a 3 minutos | minutos |
+| Refazer só os relatórios e o painel (etapa relatorios) | cerca de 15 segundos | segundos |
+| Publicar o painel da auditoria na Vercel | cerca de 30 segundos | segundos |
 
 ---
 

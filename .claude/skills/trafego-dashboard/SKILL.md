@@ -35,6 +35,7 @@ Para o analisador da mentoria, que não consegue abrir o painel do aluno, existe
 | Ritmo de hoje | Gasto por hora, compras na hora e tabela dos últimos 8 dias até a mesma hora | Quando o conector entrega a quebra por hora |
 | Campanhas | 15 colunas (orçamento, investimento, compras, CPA, ROAS, CPM, frequência, CPC e CTR do link, custo por visita e por checkout, conversão, ticket), seta que abre os anúncios e gaveta de detalhe com 21 métricas, gráfico diário e últimos 3 dias | Sempre (anúncios só quando o conector informa a campanha de cada anúncio) |
 | Dia a dia | Gráfico com métrica escolhida e tabela por dia | Sempre |
+| Aba Criativos | Cada anúncio com entrega no período: sinal de leitura (Vendendo, CTR baixo, Clique não vira visita, Pouco dado...), formato, % do investimento, impressões, frequência, CPM, cliques, CTR e CPC do link, visitas, visitas por clique, custo por visita, checkouts, custo por checkout, checkout por visita, compras, CPA, faturamento, ROAS e conversão; destaques (melhor CTR, menor custo por visita, menor CPA) e comparativo por formato ou por ângulo (lidos do nome "AD - ângulo - formato") | Sempre (troca pelas abas no topo; em contas sem compra, com resultado e custo por resultado) |
 | Notas | Como cada número é calculado e de onde vem | Sempre |
 | Diagnóstico da conexão | O que o conector respondeu na última atualização | Sempre (fechado) |
 
@@ -75,6 +76,7 @@ Pasta de cada dashboard do aluno: **`meus-produtos/_dashboard-trafego/{slug}/`**
 - `fonte`: `conector` (padrão, dashboard ao vivo) ou `app` (dados gravados pelo App, seção 5.1).
 - `conector`: nome exato do conector da Meta na conta Claude do aluno (seção 4.2). Não é usado com `fonte: "app"`.
 - `contas`: lista vazia usa todas as contas que o conector libera para leitura (com seletor no topo quando há mais de uma). Para fixar, ids no formato `act_123...`. Com `fonte: "app"`, listar sempre as contas (sem lista, o coletor usa `FB_AD_ACCOUNT_IDS` ou `FB_AD_ACCOUNT_ID` do `.env`).
+- `filtro_campanhas` (opcional): lista de começos de nome, por exemplo `["Black - Venda - Kit Terapeuta 2.0"]`. O painel e a fotografia consideram só as campanhas cujo nome começa com um deles (sem diferenciar maiúscula). A consulta ao conector já pede só essas campanhas (`campaign.name` com `CONTAIN`), o que evita o corte de linhas em conta com muitas campanhas. Com filtro, o ritmo de hoje fica escondido, porque a Meta entrega o gasto por hora só da conta inteira. Usar quando o aluno pedir para o painel "só considerar" certas campanhas.
 - `metas`: só mudam se o aluno pedir. ROAS bom acende o ponto verde; CTR mínimo e frequência máxima acendem o ponto amarelo.
 - `checkout`: `null` sem vendas do checkout. Com Hotmart ou Kiwify (`plataforma` com o nome exato e os ids como a plataforma mostra; na Kiwify são códigos longos):
 
@@ -170,7 +172,7 @@ Tudo isso já está no modelo; serve para diagnosticar.
 - Campos conferidos no conector oficial (`ads_get_field_context`, 09/10/2026): `name`, `effective_status`, `daily_budget` (vem como objeto com valor em reais), `amount_spent`, `impressions`, `link_click`, `landing_page_view`, `omni_purchase`, `omni_initiated_checkout`, `offsite_conversion_fb_pixel_purchase_values` (valor das compras no site), `purchase_roas`, `reach`, `results` (resultado do objetivo, como `{"indicator": "actions:onsite_conversion.messaging_conversation_started_7d", "values": [{"value": "40"}]}`), `campaign_id` (conjunto e anúncio) e `adset_id` (anúncio). Métrica sem evento volta como `null`: conta sem pixel de compra mostra compras e faturamento vazios, e isso é dado, não erro.
 - Formatos que o conector exige: `time_range` é texto JSON (`'{"since":"AAAA-MM-DD","until":"AAAA-MM-DD"}'`), a próxima página vai em `cursor`, o filtro é `{field: "{nível}.campo", operator, value: [...]}` e o nível da conta não aceita `sort` nem `filtering`.
 - Sem filtro, o conector devolve também campanhas, conjuntos e anúncios antigos sem entrega (uma conta teve mais de 2.000 conjuntos). Por isso as consultas de campanha e anúncio filtram `impressions` maior que zero e a de conjuntos filtra `effective_status` igual a `ACTIVE`.
-- O conector pode cortar a resposta no `limit` sem devolver a próxima página. A página pede `limit: 1000` (o máximo) e avisa no topo quando uma consulta chega ao limite.
+- O conector pode cortar a resposta no `limit` sem devolver a próxima página. A página pede `limit: 1000` (o máximo) e avisa no topo quando uma consulta chega ao limite. Com `time_increment`, o conector devolve uma linha por entidade e dia (inclusive dias sem gasto) e preenche os números só até o limite: o excedente volta zerado (visto em 16/11/2026 numa conta com 69 campanhas, em que todos os dias antes de hoje vieram com gasto zero). Quando o aluno acompanha só algumas campanhas, usar `filtro_campanhas`; sem filtro, conferir o investimento da conta com o Gerenciador.
 - A página ainda lê o esquema da ferramenta (`describeTool`) e testa os campos quando o conector mudar. O resultado fica guardado no navegador por 7 dias; se uma consulta falhar por campo inválido, ela descobre de novo na próxima atualização.
 - Sem valor de compra no conector, o faturamento do pixel sai de `purchase_roas × investimento`.
 - Moeda: cada conta usa a sua (`currency` em `ads_get_ad_accounts`). O painel mostra a conta escolhida na moeda dela e, em "Todas as contas", soma só as contas da moeda principal (a de maior gasto), com aviso das que ficaram de fora. Nunca somar moedas diferentes.
@@ -299,7 +301,7 @@ A página não enxerga o computador do aluno. As vendas ficam **no banco do pró
 
 | Plataforma | Variáveis no `.env` | Coletor |
 |---|---|---|
-| Hotmart | `HOTMART_CLIENT_ID`, `HOTMART_CLIENT_SECRET` e, se tiver, `HOTMART_BASIC` | `scripts/hotmart-vendas.py` |
+| Hotmart | `HOTMART_CLIENT_ID` e `HOTMART_CLIENT_SECRET`, ou só `HOTMART_BASIC` (o coletor tira os dois dele) | `scripts/hotmart-vendas.py` |
 | Kiwify | `KIWIFY_CLIENT_ID`, `KIWIFY_CLIENT_SECRET` e `KIWIFY_ACCOUNT_ID` | `scripts/kiwify-vendas.py` |
 
 Verificar só os nomes das variáveis, nunca exibir valores. Se as duas plataformas estiverem no `.env`, perguntar qual vende o produto deste dashboard. Sem nenhuma, o dashboard sai sem vendas do checkout e, **depois da entrega**, o comando oferece ligar (seção 6.4).

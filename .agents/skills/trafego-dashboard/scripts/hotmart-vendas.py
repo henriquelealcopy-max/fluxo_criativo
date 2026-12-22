@@ -34,10 +34,16 @@ def credenciais():
     env = comum.ler_env()
     cid, sec = comum.variavel("HOTMART_CLIENT_ID", env), comum.variavel("HOTMART_CLIENT_SECRET", env)
     basic = comum.variavel("HOTMART_BASIC", env)
-    if not cid or not sec:
-        raise SystemExit("ERRO_CREDENCIAIS: HOTMART_CLIENT_ID e HOTMART_CLIENT_SECRET não estão no .env.")
     if basic and basic.lower().startswith("basic "):
         basic = basic[6:].strip()
+    if (not cid or not sec) and basic:
+        # Só o "Basic" das Credenciais Hotmart: ele é o base64 de client_id:client_secret.
+        try:
+            cid, sec = base64.b64decode(basic).decode("utf-8").split(":", 1)
+        except Exception:
+            raise SystemExit("ERRO_CREDENCIAIS: HOTMART_BASIC no .env não está no formato esperado (base64 de client_id:client_secret).")
+    if not cid or not sec:
+        raise SystemExit("ERRO_CREDENCIAIS: HOTMART_CLIENT_ID e HOTMART_CLIENT_SECRET (ou HOTMART_BASIC) não estão no .env.")
     return cid, sec, basic or base64.b64encode(f"{cid}:{sec}".encode()).decode()
 
 

@@ -1,0 +1,30 @@
+{
+  "lancamento": "Nome do lançamento",
+  "sigla": "SIGLA",
+  "conta_meta": "000000000000000",
+  "filtro_campanhas": "[venda][SIGLA]",
+  "periodo": {
+    "inicio": "2026-01-01",
+    "fim": ""
+  },
+  "evento": {
+    "inicio": "",
+    "fim": "",
+    "picos": [],
+    "plataforma": "Zoom"
+  },
+  "produtos": {
+    "ingresso": {"id": "", "nome": "Produto de entrada", "apelido": "Ingresso"},
+    "order_bump": [
+      {"id": "", "nome": "Order bump", "apelido": "Vitalício", "contar_a_partir_de": ""}
+    ],
+    "backend": [
+      {"id": "", "nome": "Produto vendido no evento", "apelido": "Formação", "contar_a_partir_de": ""}
+    ]
+  },
+  "grupos_extras": [],
+  "cenarios_fora": [],
+  "limites": {},
+  "vercel_projeto": "sigla-auditoria-lancamento",
+  "tema": ""
+}
