@@ -1,6 +1,7 @@
 ---
 name: workshop-marketing:trafego-dashboard
 description: Abre, cria ou atualiza o dashboard de tráfego do Meta Ads. Verifica se o aluno já tem um dashboard (artefato do Claude ligado ao conector da Meta) e entrega o link; se não tiver, monta o dashboard a partir do modelo (visão geral com comparação, funil, ritmo do dia, campanhas com anúncios, dia a dia) e salva o link em meus-produtos/dashboard-trafego.md. Para conta que a Meta ainda não liberou no conector, monta o dashboard com dados gravados pelo App (o token fica só no computador do aluno). Com as credenciais da Hotmart ou da Kiwify no .env, inclui as vendas reais com bump, upsell e origem; sem elas, oferece ligar depois. Use quando o aluno pedir "meu dashboard", "painel de anúncios", "dashboard de tráfego", "atualiza as vendas do dashboard" ou quiser ajustar o dashboard. Para mandar o dashboard ao analisador da mentoria, o caminho é o /trafego-dashboard-analisador.
+categoria: Tráfego Pago
 ---
 
 # Tráfego Dashboard. Seu Painel do Meta Ads
@@ -18,6 +19,8 @@ Abrir ou ajustar um dashboard não depende do `.env`: quem busca os dados é o c
 Seguir a seção 3 da skill (registro em `meus-produtos/dashboard-trafego.md` e, se estiver vazio, a lista de artefatos). Se a lista trouxer candidatos, perguntar (numerado) se algum é o dashboard do aluno, com a opção "Nenhum desses"; o escolhido vai para o registro.
 
 **Se o aluno pediu "atualiza as vendas do dashboard":** ir direto para o Passo 6.
+
+**Se o aluno pediu um link rastreado** ("gera o link da bio", "link para mandar no WhatsApp", "link do comercial", "link para o e-mail da Black"): ir direto para o Passo 8. Não precisa ter dashboard.
 
 **Se o aluno quer mandar o dashboard para o analisador da mentoria (card do Fluxer):** seguir o `/trafego-dashboard-analisador`. O link deste painel não abre os números para o analisador.
 
@@ -38,7 +41,8 @@ O que quer fazer?
 3. Atualizar as vendas do checkout       ← só se o registro disser que Hotmart ou Kiwify está ligada
 4. Buscar os números novos da Meta       ← só se o registro disser "App da Meta (dados gravados)"
 5. Criar um dashboard novo
-6. Encerrar
+6. Gerar um link rastreado (bio, WhatsApp, e-mail, comercial)
+7. Encerrar
 
 Digite o número:
 ```
@@ -49,6 +53,7 @@ Numerar só as opções que aparecem.
 - **Ajustar:** Passo 5.
 - **Vendas do checkout:** Passo 6.
 - **Números novos da Meta:** Passo 6B.
+- **Link rastreado:** Passo 8.
 - **Dashboard novo:** Passo 1. O novo dashboard precisa de outro nome (pergunta 2.0), senão sobrescreve o que já existe.
 - **Encerrar:** encerrar sem perguntar mais nada.
 
@@ -318,6 +323,23 @@ Seguir "Buscar e enviar os números" na seção 5.1 da skill (coletor no computa
 ```
 
 Se a Meta já tiver liberado a conta no conector, oferecer trocar para o painel ao vivo (fim da seção 5.1 da skill).
+
+---
+
+## Passo 8. Gerar um link rastreado
+
+Serve para todo canal fora do anúncio: bio, stories, direct, YouTube, WhatsApp (grupo, lista ou conversa), e-mail e comercial. Vale também para quem só faz pico de vendas para a própria base, sem anúncio. Formato e regras: `.claude/rules/rastreio/rastreio-de-vendas.md`.
+
+Perguntar uma coisa por vez:
+
+1. **Para onde o link leva.** Oferecer o que já existe, numerado: o link do checkout salvo em `meus-produtos/{ativo}/entregas/.checkout`, a página publicada em `meus-produtos/{ativo}/entregas/paginas/.vercel-link.md`, ou "Outro (cole o link)". Se for página, conferir se ela leva o rastreio até o checkout (seção 3 da regra) e, se não levar, oferecer o `/pagina-checkout` antes.
+2. **Canal**, numerado: Bio do Instagram, Stories, Direct, YouTube, WhatsApp, E-mail, Comercial, Outro. O canal define `fonte` e `meio` (Bio: `instagram|...|bio`; Stories: `instagram|...|stories`; Direct: `instagram|...|direct`; YouTube: `youtube|...|descricao`; WhatsApp: `whatsapp|...|grupo`, `lista` ou `1a1`, perguntando qual; E-mail: `email|...|lista`; Comercial: `comercial|...|whatsapp`).
+3. **Campanha ou ação** (ex: "perpetuo", "black-friday", "lancamento-marco"). Converter para minúsculas, sem acento, espaço vira hífen.
+4. **Peça**, opcional (ex: "email-2", "msg-1", nome do vendedor no comercial). Pode ficar vazio.
+
+Montar o link: o endereço escolhido mais `sck=` com os quatro campos e a barra codificada como `%7C` (usar `&` se o endereço já tem `?`). Mostrar o link pronto para copiar e a versão legível ao lado, para o aluno conferir.
+
+Gravar uma linha em `meus-produtos/{ativo}/entregas/trafego/links-rastreados.md` (tabela com data, canal, campanha, peça e link), criando o arquivo se não existir. Oferecer gerar outro link para a mesma campanha (outro canal ou outra peça) antes de encerrar.
 
 ---
 

@@ -1,6 +1,7 @@
 ---
 name: workshop-marketing:trafego-insights
 description: Lê métricas de campanhas Meta Ads (Facebook + Instagram) com cálculo automático de métricas derivadas (connect rate, taxa de conversão por etapa, custo por etapa, hook rate). Modo campanha única ou conta completa com ranking de urgência. É a fonte única de leitura que /trafego-otimizar, /trafego-escalar, /trafego-analise e /trafego-diagnostico consomem. Use quando o aluno pedir "como está performando", "me mostra os números", "qual o CPA", "quanto gastei", "puxar relatório", "quais campanhas estão ativas".
+categoria: Tráfego Pago
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Skill, AskUserQuestion
 model: sonnet
 user-invocable: false
@@ -203,6 +204,7 @@ Métricas derivadas:
 - Connect rate: [X,XX%]   (cliques que viram LP View)
 - Conversão da página: [X,XX%]   (LP Views que viram compra/lead)
 - Conversão do anúncio: [X,XX%]   (cliques que viram compra/lead)
+- Início de checkout: [X,XX%]   (LP Views que viraram checkout iniciado, só perpétuo; mede a página e a oferta, não o checkout)
 - Carrinho → Compra: [X,XX%]   (só perpétuo)
 - Checkout → Compra: [X,XX%]   (só perpétuo)
 

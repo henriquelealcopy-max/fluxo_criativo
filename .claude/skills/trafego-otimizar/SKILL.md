@@ -29,7 +29,7 @@ Esta skill executa operações que **modificam estado** na conta Meta Ads. Antes
 5. **DELETE é sempre separado.** Nunca entra no "sim" do lote. Esta skill não apaga entidades: para tirar algo do ar, pausa (`status=PAUSED`) ou arquiva (`status=ARCHIVED`).
 6. **Atalhos compostos (§16)**, que atravessam várias skills, exigem o modo "lote pré-aprovado" do CLAUDE.md: plano completo numerado uma vez e um **"aprovar tudo"** explícito.
 7. Se o aluno responder `não` ou variante (cancelar, abortar, espera), abortar sem chamar a API.
-8. **NUNCA usar `python3 << 'EOF'` (heredoc) nem `curl | python3 -c`** com o token. Leitura segura do `.env`: checar presença com `grep -q`, nunca `cat .env`; o valor sensível só entra por substituição inline dentro do `curl`. Usar `curl -g` quando o `fields=` tiver `{}` aninhado. Ver "EXECUÇÃO TÉCNICA DE CHAMADAS GRAPH API" no CLAUDE.md.
+8. **NUNCA usar `python3 << 'EOF'` (heredoc) nem `curl | python3 -c`** com o token. Leitura segura do `.env`: checar presença com `grep -q`, nunca `cat .env`; o valor sensível só entra por substituição inline dentro do `curl`. Usar `curl -g` quando o `fields=` tiver `{}` aninhado. Ver "EXECUÇÃO TÉCNICA DE CHAMADAS GRAPH API" em `.claude/skills/trafego-pago/references/regras-meta-api.md`.
 
 **O gate vale nos dois modos.** A aprovação é sobre **o que** muda na conta, não sobre o transporte. A escrita via tool MCP (`ads_update_entity`, `ads_activate_entity`) passa pelo bloco 🛡️ tanto quanto o curl do modo `APP`.
 
@@ -358,6 +358,8 @@ Se não bater além da tolerância, **não diagnosticar**: avisar a divergência
 
 **4. Descoberta de campos.** Antes de montar a consulta de insights, confirmar quais campos a conta expõe (ver §3.5). Nunca pedir um campo sem saber se existe; nunca cair em campo substituto sem avisar.
 
+**5. Vendas no checkout (só campanha de venda, antes de recomendar pausar, desligar ou reduzir por custo).** Siga `.claude/skills/trafego-pago/references/conferir-vendas-checkout.md`: compare as compras da Meta com as vendas que entraram na Hotmart ou na Kiwify (pelo `.env`, pelo Claude in Chrome ou perguntando ao aluno). Cobertura abaixo de 80%: a Meta conta menos, e a decisão por custo usa o custo real do checkout. Acima de 120%: conferir Pix ou boleto pendentes e deduplicação antes de confiar no custo da Meta. Sem conferência possível, seguir com o aviso no topo.
+
 **Saída deste passo:** um bloco `confiabilidade_do_dado` (ver YAML §13) com `nivel: alta | media | baixa` e os motivos. Se `media` ou `baixa`, a skill diagnostica mesmo assim, mas **rebaixa CPA/CPL a secundário** e decide por ROAS + métricas leading, deixando o aviso explícito no topo da narrativa.
 
 ---
@@ -462,11 +464,14 @@ Esta camada é o que diferencia diagnóstico raso de diagnóstico sênior. Todas
 | **Conversão da página (perpétuo)** | Compras ÷ LP Views | Página de vendas + oferta | ≥ 1,5% (low/mid), ≥ 0,8% (high) | metade do saudável | < metade |
 | **Conversão da página (lançamento)** | Leads ÷ LP Views | Landing de captação | ≥ 25% | 15 a 25% | < 15% |
 | **Conversão do anúncio** | Compras (ou Leads) ÷ Cliques | Combinação criativo + página | depende da trilha | depende | depende |
+| **Início de checkout** (perpétuo) | InitiateCheckout ÷ LP Views | Decisão de comprar, tomada na página (oferta, página, congruência). **Não mede o checkout** | > 12% | 5 a 12% | < 5% |
 | **Carrinho → Compra** (perpétuo) | Compras ÷ AddToCart | Atrito do checkout | ≥ 30% | 15 a 30% | < 15% |
 | **Checkout → Compra** (perpétuo) | Compras ÷ InitiateCheckout | Atrito final (pagamento, frete) | dentro ou acima da faixa do ticket | abaixo do piso da faixa | abaixo da metade do piso |
 | **Custo por etapa** | Gasto ÷ (PV, ATC, IC, Purchase) | Onde o custo escala desproporcionalmente | analisado em razão | n/a | n/a |
 
 **Checkout → Compra sem limiar fixo:** a faixa vem da tabela da §3.5 de `trafego-oferta-funil/SKILL.md`, pelo ticket do resumo do produto (a conclusão de checkout cai conforme o ticket sobe). Esses números são estimativa, e o `initiate_checkout` da Hotmart e da Kiwify pode disparar mais "solto", deixando a taxa artificialmente baixa: tratar a comparação como aproximação, nunca como prova de checkout quebrado.
+
+**Início de checkout baixo não é problema de checkout:** quem não iniciou o checkout nem chegou a vê-lo. A leitura segue a régua única da §3.6 de `trafego-oferta-funil/SKILL.md`: oferta e página primeiro, depois congruência e público, e só então botão quebrado ou medição. O checkout só entra como hipótese quando o início de checkout está saudável e a conclusão (Checkout → Compra) está baixa.
 
 **Benchmarks vs histórico:** se houver histórico ≥ 14 dias da própria conta, prioriza a média histórica como referência. Os benchmarks fixos acima só servem para contas novas.
 
@@ -630,12 +635,17 @@ Métrica-norte (CPA/CPL) acima do target?
 │     → TÉCNICO (link errado, página fora, redirect quebrado, velocidade)
 │     → Ação: ALERTAR aluno. NÃO pausar nem reduzir orçamento.  [FORA DO META]
 │
-├─ 3. Connect Rate ok, mas Conversão da Página crítica?
-│     → PÁGINA / OFERTA (copy, preço, prova, headline)
+├─ 3. Connect Rate ok, mas Conversão da Página crítica com Início de checkout
+│     baixo (§3.3) ou sem o evento de checkout iniciado?
+│     → PÁGINA / OFERTA (oferta, preço, garantia, prova, headline, botão de compra),
+│       depois congruência anúncio x página e público
+│     → NUNCA apontar o checkout como causa aqui: quem não iniciou o checkout
+│       nem chegou a vê-lo. Antes de fechar, descartar botão quebrado e medição
+│       (§3.6 de `trafego-oferta-funil/SKILL.md`).
 │     → Ação: ALERTAR aluno. NÃO pausar criativo bom.
 │         Se gasto continuar improdutivo, reduzir -20% como contenção.  [FORA DO META]
 │
-├─ 4. Conversão da página ok, mas Carrinho → Compra < 15% ou Checkout → Compra
+├─ 4. Início de checkout ok, mas Carrinho → Compra < 15% ou Checkout → Compra
 │     crítico pela faixa do ticket (§3.3) (perpétuo)?
 │     → CHECKOUT (atrito, pagamento, frete, confiança)
 │     → Ação: ALERTAR aluno. Mesma lógica do item 3.  [FORA DO META]
@@ -656,7 +666,7 @@ Métrica-norte (CPA/CPL) acima do target?
 1. **Diagnóstico:** `/trafego-oferta-funil` lê a página real, compara com o anúncio e aponta onde a oferta falha.
 2. **Correção, conforme o que o diagnóstico apontar:**
    - **Página de vendas** (copy, estrutura, prova, headline): `/feedback-pagina` (página 8D) ou `/feedback-low-ticket` (página low ticket). Ajuste pontual em `/pagina-ajuste`; reescrever a copy em `/copy-pagina` ou `/lt-pagina`.
-   - **Checkout** (atrito, meio de pagamento, link quebrado): `/pagina-checkout`.
+   - **Checkout** (atrito, meio de pagamento, link quebrado): `/pagina-checkout`. Só para o gargalo do item 4 ou para botão de compra quebrado. Início de checkout baixo (item 3) vai para a correção da página e da oferta.
    - **Técnico** (velocidade, redirect, página fora do ar): `/pagina-performance`.
    - **Pixel sem disparar na página:** `/pagina-pixel` (instalação) e `/trafego-pixel` (diagnóstico do evento).
 
@@ -800,6 +810,8 @@ Na campanha "X" (CBO), o conjunto "V" lucra e o "Q" queima. Sem mexer no orçame
 
 ## 7. Regras de decisão. Pausar
 
+> **Checkout antes de pausar por custo (Passo 0.8, item 5):** nenhuma pausa ou redução por CPA, ROAS ou lucro sai sem a conferência com o checkout (`.claude/skills/trafego-pago/references/conferir-vendas-checkout.md`). Com cobertura abaixo de 80%, o custo que decide é o do checkout.
+
 > **Filtro de lucro (§3.6):** pausa por **dinheiro** (CPA/conversão ruins) só vale na **zona vermelha** (lucro/dia negativo). Campanha em zona amarela (acima da meta de CPA mas ainda lucrativa) não se pausa por custo: se otimiza. As pausas por **criativo/saturação/saúde** abaixo continuam valendo independentemente da zona, porque tratam de causa, não de custo.
 
 ### 7.1 Pausar **anúncio** (criativo)
@@ -858,6 +870,7 @@ Qualquer:
 
 ### 8.1 Low ticket (até R$ 500). Janelas 1d / 3d / 7d
 - Decisões mais rápidas. Dado matura por volume.
+- Conta iniciante (menos de 50 compras em 28 dias) na estrutura fixa do time (3 anúncios, cada um em campanha 1-1-1, Fase 3 do `/trafego-criar-campanha`): otimização a cada 3 dias. Nenhuma sugestão desta skill liga Advantage+ nessa conta (seção 1.3 do `.claude/skills/trafego-criar-campanha/SKILL.md`).
 - Watchlist após R$ 100 de gasto sem venda em um anúncio.
 - Refresh criativo a cada 10 a 14 dias.
 

@@ -31,6 +31,10 @@
 | Gerar Identidade do Comunicador | cerca de 45 segundos | segundos |
 | Gerar 50 ideias de produto | cerca de 60 segundos | segundos |
 | Gerar o resumo do produto (resumo-produto.md) | cerca de 60 segundos | segundos |
+| Criar o agente de IA do produto (/criar-agente, do começo à entrega) | 3 a 5 minutos | minutos |
+| Gerar 10 ideias de agente de IA | cerca de 45 segundos | segundos |
+| Escrever as instruções do agente de IA | cerca de 90 segundos | segundos |
+| Montar o plugin do ChatGPT em .zip | cerca de 15 segundos | segundos |
 
 ---
 
@@ -41,11 +45,12 @@
 | Gerar página de vendas HTML (11 seções, estrutura 8D) | 3 a 5 minutos | minutos |
 | Gerar página de captura HTML | 2 a 3 minutos | minutos |
 | Gerar página de obrigado HTML | cerca de 90 segundos | segundos |
-| Página low ticket, Etapa 1 (promessa, 7 aberturas e tabela de testes) | 2 a 3 minutos | minutos |
+| Página low ticket, Etapa 1 (promessa, 4 aberturas e tabela de testes) | 2 a 3 minutos | minutos |
 | Página low ticket, Etapa 2 (copy completa) | 3 a 5 minutos | minutos |
 | Página low ticket, Etapa 3 (prompt do Lovable) | 2 a 3 minutos | minutos |
 | Levar a página para o Lovable pelo conector (criar, conferir e publicar) | 3 a 5 minutos | minutos |
 | Montar o prompt pronto do Lovable para uma página (sem conector) | cerca de 90 segundos | segundos |
+| Montar o rastreamento no servidor (/rastreamento-servidor, sem contar as esperas do aluno) | 15 a 25 minutos | minutos |
 | Gerar copy de anúncio (18 tipos, Mandala) | 2 a 3 minutos | minutos |
 | Gerar sequência de emails (5 a 7 emails) | 2 a 3 minutos | minutos |
 | Gerar carrossel (10 slides) | cerca de 60 segundos | segundos |
@@ -76,6 +81,26 @@
 | Gerar o criativo (título, legenda e prompts) | cerca de 30 segundos | segundos |
 | Gerar a imagem do criativo via API (Feed ou Stories image-to-image) | 2 a 3 minutos | minutos |
 | Animar criativo em loop via API (image-to-video) | 3 a 5 minutos | minutos |
+| Gerar 1 imagem pelo Codex (plano do ChatGPT) | cerca de 60 segundos | segundos |
+| Gerar de 2 a 6 imagens pelo Codex (plano do ChatGPT) | 2 a 5 minutos | minutos |
+
+---
+
+## Vídeo (/video-editar)
+
+Medido num notebook comum, só com o processador (sem placa de vídeo).
+
+| Operação | Tempo estimado | Unidade |
+|----------|----------------|---------|
+| Instalar o whisper.cpp e o modelo de transcrição (só na primeira vez) | 2 a 5 minutos | minutos |
+| Analisar o vídeo para a edição automática (Reels ou anúncio de até 1 minuto) | cerca de 60 segundos | segundos |
+| Analisar o vídeo para a edição automática (vídeo de 3 a 5 minutos) | 3 a 5 minutos | minutos |
+| Analisar só as pausas (sem legenda e sem corte de erros) | cerca de 15 segundos | segundos |
+| Refazer a análise com ajustes (reaproveita a transcrição) | cerca de 5 segundos | segundos |
+| Analisar um vídeo de referência de até 1 minuto (quadros, ritmo e cortes) | cerca de 90 segundos | segundos |
+| Reeditar o vídeo com a referência (legenda, cortes e efeitos) | cerca de 60 segundos | segundos |
+| Gerar o vídeo editado com cortes e legenda (vídeo final de até 1 minuto) | cerca de 45 segundos | segundos |
+| Gerar o vídeo editado com cortes e legenda (vídeo final de 3 a 5 minutos) | 2 a 3 minutos | minutos |
 
 ---
 
@@ -129,6 +154,7 @@
 | Validar pixel e evento de conversão | cerca de 15 segundos | segundos |
 | Criar campanha, conjuntos e anúncios | 60 a 120 segundos | segundos |
 | Conferir se o dado é confiável (otimizar e escalar) | cerca de 30 segundos | segundos |
+| Conferir as vendas no checkout (Hotmart ou Kiwify) | cerca de 45 segundos | segundos |
 | Diagnóstico do /trafego-otimizar, campanha única | 2 a 3 minutos | minutos |
 | Diagnóstico do /trafego-otimizar, conta completa | 3 a 5 minutos | minutos |
 | Montar o painel de decisão em HTML (otimizar) | cerca de 90 segundos | segundos |
@@ -160,6 +186,12 @@
 | Teste A/B na campanha inteira | 2 a 3 minutos | minutos |
 | Campanha de remarketing completa | 2 a 3 minutos | minutos |
 | Ler o resultado do teste | cerca de 60 segundos | segundos |
+
+---
+
+## Fluxo Copia e Cola 2026 (/fluxo-copia-e-cola-2026:*)
+
+Os tempos destes comandos ficam em `.claude/skills/fluxo-copia-e-cola-2026/_comum/tempos.md`, lido só por eles.
 
 ---
 

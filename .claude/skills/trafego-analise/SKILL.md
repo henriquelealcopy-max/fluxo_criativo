@@ -94,7 +94,7 @@ Ler `FB_AD_ACCOUNT_IDS` no `.env` (campo com múltiplas contas separadas por ví
 **Se houver mais de uma conta em `FB_AD_ACCOUNT_IDS`**: listar as contas disponíveis e perguntar qual usar. Obter o nome de cada conta **roteando por modo** (ver Passo 0.2):
 
 - **`MCP_CONECTOR`:** chamar a tool `ads_get_ad_accounts` (sem token). Ela traz o nome de cada conta em `ad_account_name` (e o id em `ad_account_id`, que pode vir com `act_`); se vierem com outro nome (`name`, `account_id`), usar o equivalente.
-- **`APP`:** uma única chamada `Bash(curl ...)` batch (sem heredoc Python, ver regra "EXECUÇÃO TÉCNICA DE CHAMADAS GRAPH API" no CLAUDE.md). Construir a string `act_<id1>,act_<id2>,...` a partir de `FB_AD_ACCOUNT_IDS` e disparar:
+- **`APP`:** uma única chamada `Bash(curl ...)` batch (sem heredoc Python, ver regra "EXECUÇÃO TÉCNICA DE CHAMADAS GRAPH API" em `.claude/skills/trafego-pago/references/regras-meta-api.md`). Construir a string `act_<id1>,act_<id2>,...` a partir de `FB_AD_ACCOUNT_IDS` e disparar:
 
 ```
 curl -s "https://graph.facebook.com/v25.0/?ids=act_<id1>,act_<id2>,act_<id3>&fields=name&access_token=$(grep ^FB_ACCESS_TOKEN_PERMANENTE= .env | cut -d= -f2-)"
@@ -467,6 +467,8 @@ Todo sub-skill entrega obrigatoriamente:
    - Gargalo depois do clique (página, oferta, checkout) → `/trafego-oferta-funil` para o diagnóstico; correção em `/feedback-pagina`, `/feedback-low-ticket`, `/pagina-performance`, `/pagina-checkout`, `/pagina-ajuste`, `/copy-pagina` ou `/lt-pagina`
    - Criativo ou copy novo → `/copy-anuncio`, `/criativo-estatico`, `/mandala-de-anuncios` (vídeo: `/video-heygen`, `/video-remotion`, `/video-editar`)
    - Low ticket com planilha do Gerenciador → `/lt-otimizar`
+
+**Checkout antes de recomendar pausar, reduzir ou escalar:** em campanha de venda, quando a ação recomendada for pausar, reduzir ou escalar por custo, ROAS ou lucro, siga antes `.claude/skills/trafego-pago/references/conferir-vendas-checkout.md` e mostre o bloco de conferência. Com cobertura abaixo de 80%, a análise usa o custo real do checkout; acima de 120%, avisa as causas (Pix ou boleto pendentes, compra contada duas vezes) antes de recomendar.
 
 Quando a análise sugerir texto de anúncio (gancho, headline, CTA, ângulo de Urgência Oculta), aplicar a regra "AUTO-REVISÃO OBRIGATÓRIA DE COPY" do CLAUDE.md (Manual da Copy + skill `revisora`, de forma invisível) antes de mostrar.
 

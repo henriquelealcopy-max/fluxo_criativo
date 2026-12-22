@@ -1,6 +1,7 @@
 ---
 name: workshop-marketing:trafego-otimizar
 description: Diagnostica e otimiza campanhas Meta Ads em veiculação. Valida a confiabilidade do dado antes de diagnosticar (janela/atribuição, pixel, conciliação). Aplica diagnóstico em 2 camadas (tendência cruzando 3 janelas + gargalo), classifica em 6 trilhas e decide por LUCRO em reais (margem de contribuição, ROAS/CPA de break-even, três zonas) com o CPA como guardrail. Ações neutras ou pra baixo (nunca aumentam o gasto total): reduzir -20%, realocação neutra, limites por conjunto em CBO, cost cap, pausar, cortar posicionamento, guardrail automático. Painel de decisão em HTML opcional. Emite sinal de prontidão para /trafego-escalar quando o ROAS sustentado passa do break-even. Use quando o aluno pedir "analisar campanha", "otimizar", "diagnóstico", "CPA alto", "CPL caro", "está dando lucro?", "criativo cansou", "frequência alta", "está pronta para escalar?", "realocar orçamento", "pausa tudo com ROAS<1". Para low ticket via planilha colada (sem API), use /lt-otimizar.
+categoria: Tráfego Pago
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Skill, AskUserQuestion
 model: sonnet
 ---
@@ -193,8 +194,8 @@ diagnóstico parcial sabendo que a confiabilidade é baixa.
 ### 5.2 Gargalo (§5.2 da SKILL): bottom-up
 - `criativo` (CTR baixo) [DENTRO do Meta]
 - `tecnico` (Connect Rate < 70%) [FORA do Meta]
-- `pagina` (conversão da página crítica) [FORA do Meta]
-- `checkout` (Carrinho → Compra crítico, ou Checkout → Compra abaixo da metade do piso da faixa do ticket, tabela da §3.5 da `/trafego-oferta-funil`) [FORA do Meta]
+- `pagina` (conversão da página crítica com início de checkout baixo: oferta e página primeiro, nunca o checkout, régua da §3.6 da `/trafego-oferta-funil`) [FORA do Meta]
+- `checkout` (só com início de checkout ok: Carrinho → Compra crítico, ou Checkout → Compra abaixo da metade do piso da faixa do ticket, tabela da §3.5 da `/trafego-oferta-funil`) [FORA do Meta]
 - `leilao_audiencia` (CPM alto)
 - `saturacao` (Frequência > 3,5)
 - `nenhum` (tudo saudável: avaliar prontidão pra escala)

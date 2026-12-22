@@ -25,7 +25,7 @@ Esta skill executa operações que **modificam estado** na conta Meta Ads. Antes
 5. **DELETE é sempre separado.** Nunca entra no "sim" do lote. Esta skill não apaga entidades: reverter escala é reduzir orçamento ou pausar a estrutura duplicada.
 6. **Modo Carteira (§3.6)** atravessa a `/trafego-otimizar` e a escalar: exige o modo "lote pré-aprovado" do CLAUDE.md, com o plano completo numerado das duas fases uma vez e um **"aprovar tudo"** explícito.
 7. Se o aluno responder `não` ou variante (cancelar, abortar, espera), abortar sem chamar a API.
-8. **NUNCA usar `python3 << 'EOF'` (heredoc) nem `curl | python3 -c`** com o token. Leitura segura do `.env`: checar presença com `grep -q`, nunca `cat .env`; o valor sensível só entra por substituição inline dentro do `curl`. Usar `curl -g` quando o `fields=` tiver `{}` aninhado. Ver "EXECUÇÃO TÉCNICA DE CHAMADAS GRAPH API" no CLAUDE.md.
+8. **NUNCA usar `python3 << 'EOF'` (heredoc) nem `curl | python3 -c`** com o token. Leitura segura do `.env`: checar presença com `grep -q`, nunca `cat .env`; o valor sensível só entra por substituição inline dentro do `curl`. Usar `curl -g` quando o `fields=` tiver `{}` aninhado. Ver "EXECUÇÃO TÉCNICA DE CHAMADAS GRAPH API" em `.claude/skills/trafego-pago/references/regras-meta-api.md`.
 
 **O gate vale nos dois modos.** A aprovação é sobre **o que** muda na conta, não sobre o transporte. A escrita via tool MCP (`ads_update_entity`, `ads_create_*`) passa pelo bloco 🛡️ tanto quanto o curl do modo `APP`.
 
@@ -505,6 +505,8 @@ A skill roda 4 checagens e imprime um bloco curto de confiabilidade antes do Che
 
 **4. Descoberta de campos.** Antes da Leitura 2 do Passo 0.75.1, confirmar quais campos a conta expõe (no MCP, campo fora da lista conferida passa antes por `ads_get_field_context`). Não pedir campo às cegas. Se a tool recusar, remontar a chamada sem o campo recusado (ver §0.75.1, mapa de campos reais).
 
+**5. Vendas no checkout (só campanha de venda).** Siga `.claude/skills/trafego-pago/references/conferir-vendas-checkout.md` antes de propor qualquer aumento de verba. Cobertura abaixo de 80%: os gatilhos de escala usam o custo real do checkout; sem base de origem anúncio, só velocidade conservadora. Cobertura acima de 120% que não se explica por Pix ou boleto pendentes: confiabilidade `baixa` (bloqueia a escala até conferir o rastreio). Sem conferência possível: confiabilidade no máximo `media`, com o aviso no plano.
+
 **Saída deste passo:** bloco `confiabilidade_do_dado` no payload da campanha (ver §12 YAML), com `nivel: alta | media | baixa`, motivos, e os carimbos.
 
 **Regra dura:**
@@ -640,7 +642,7 @@ Em **lançamento** (fase de captação inicial ou final) ou em **janela sazonal 
 
   **Lacunas do teste `nova_segmentacao` (só no MCP):**
   - **Lookalike novo:** não é lacuna. Criar pelo MCP com `ads_create_custom_audience` (subtipo LOOKALIKE) ou delegar a `/trafego-publicos`. Se a Meta recusar o subtipo na prática, a `/trafego-publicos` conduz o passo a passo guiado no Gerenciador e a duplicação segue com o ID do público criado.
-  - **Interesse por nome:** o MCP não busca interesse. Recomendar primeiro público aberto com Advantage+ (padrão atual da Meta). Se o aluno quiser um interesse específico, guiar a pesquisa no Gerenciador (no conjunto, segmentação detalhada, digitar o tema e anotar o nome exato do interesse) e pedir o nome ou ID para usar na duplicação. No APP, a busca vai por `GET /search?type=adinterest`.
+  - **Interesse por nome:** o MCP não busca interesse. Público aberto com Advantage+ só pela régua da §3.5 (50 compras ou mais em 28 dias e nível Hard ou acima, com o analisador); fora dela, seguir com interesses. Se o aluno quiser um interesse específico, guiar a pesquisa no Gerenciador (no conjunto, segmentação detalhada, digitar o tema e anotar o nome exato do interesse) e pedir o nome ou ID para usar na duplicação. No APP, a busca vai por `GET /search?type=adinterest`.
   - **Lookalike já existente ou público amplo:** sem lacuna (o público existente é referenciado por ID na duplicação).
 
 - **Risco:** canibalização entre conjuntos, aprendizado novo a partir do zero em cada duplicação.
@@ -657,6 +659,7 @@ Em **lançamento** (fase de captação inicial ou final) ou em **janela sazonal 
 - **Risco:** reset de aprendizado nos novos conjuntos. **Custo estimado declarado antes da execução.**
 
 ### 3.5 Campanha Advantage (escala por consolidação de criativos vencedores)
+- **Régua do Advantage+ (vale para esta seção, para o teste `advantage_placement` do Horizontal e para qualquer público Advantage+ na escala):** só com 50 compras ou mais nos últimos 28 dias e aluno no nível Hard ou acima, caso a caso, combinado com o analisador (seção 1.3 do `.claude/skills/trafego-criar-campanha/SKILL.md`). Fora disso, não oferecer: explicar a régua e seguir com vertical, horizontal manual ou consolidação CBO.
 - **Quando:** o aluno tem **5 ou mais anúncios vencedores** (pela definição única da Leitura 1 do Passo 0.75.1: 50 conversões em low e middle ticket ou 30 em high ticket na janela média da trilha, ou `validado` num teste da `/trafego-testes`) e quer consolidar a verba em uma estrutura enxuta e otimizada pelo algoritmo.
 - **Estrutura:** 1 campanha, 1 conjunto com público Advantage+, de 5 a 50 anúncios vencedores dentro do conjunto.
 - **Como:** identificar os melhores anúncios da conta (ou da seleção indicada pelo aluno), validar que todos pertencem ao mesmo produto/funil/público-alvo declarado na sessão e montar a campanha Advantage com eles (anúncios referenciando o `creative_id` de cada vencedor).

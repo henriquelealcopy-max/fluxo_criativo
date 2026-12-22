@@ -1,6 +1,7 @@
 ---
 name: workshop-marketing:criativo-estatico
 description: Gera criativo estático de anúncio (imagem) para Instagram. Orquestrador que pergunta o formato e direciona para a sub-skill correspondente. Cobre 29 formatos. Promessa Simples, Caixinha de Perguntas, Criativo Surreal, AIDA Completo, UGC Rotina Real, POV, Problema-Solução, Jeito Certo x Jeito Errado, Checklist, ASMR/Sensação, Meme, Jogo dos 7 Erros, Criativo Notícia, Associação Criativa, Criativo História com Quebra de Objeção, O Desespero de Quem, Fofinho, Nunca, Sempre, Timelapse, UGC Coisas Estranhas, Você Merece, Objetos Estranhos, Reflexão Editorial, Copa / Futebol, Eleições, Centro das Atenções, Problema x Solução Emoji e Quadrinho (Jornada em 4 quadros ou Paródia em 3 quadros). Em todos, no fim o aluno escolhe gerar a imagem colando o prompt no ChatGPT ou direto pela API. Use sempre que o usuário pedir criativo estático, anúncio em imagem, arte de anúncio, promessa simples, caixinha de perguntas, criativo surreal, anúncio surreal, anúncio AIDA, UGC, POV, problema e solução, jeito certo e errado, checklist, ASMR, meme, jogo dos 7 erros, criativo notícia, associação criativa, criativo história, desespero de quem, fofinho, criativo nunca, criativo sempre, timelapse, UGC coisas estranhas, você merece, objetos estranhos, reflexão editorial, copa, criativo copa, copa do mundo, criativo futebol, eleições, criativo eleições, criativo político, criativo eleitoral, centro das atenções, criativo radial, infográfico radial, objeto central com dicas, problema solução emoji, criativo com emoji, quadrinho, criativo em quadrinhos, HQ, tirinha, paródia de filme, cena de filme, ou variantes desses formatos.
+categoria: Conteúdo e Criativos
 allowed-tools: Read, Write, Bash, WebSearch
 ---
 
@@ -92,8 +93,9 @@ Qual formato de criativo você quer criar?
    Ideal quando você quer rapidez e simplicidade.
 
 2. Caixinha de Perguntas
-   Simula a caixinha nativa do Instagram. 15 ideias de pergunta + resposta,
-   você escolhe a melhor. Ideal pra anúncio que pareça conteúdo orgânico.
+   Simula a caixinha nativa do Instagram. 15 ideias de pergunta + resposta
+   ou as perguntas reais que você já recebeu, você escolhe a melhor.
+   Ideal pra anúncio que pareça conteúdo orgânico.
 
 3. Criativo Surreal
    Forte impacto visual fora do mundo normal (escalas impossíveis, metáforas
@@ -215,6 +217,10 @@ ChatGPT (grátis) ou direto pela API (tem custo, salva o arquivo automático).
 Digite o número:
 ```
 
+**Design system do produto:** em qualquer sub-skill, antes de montar o prompt da imagem, leia `.claude/rules/design/design-system-do-produto.md` e acrescente as cores e o estilo do produto à descrição visual, se ele tiver um.
+
+**Modo de imagem:** em qualquer sub-skill, antes do passo "Como você quer gerar a imagem?", leia o `IMAGEM_MODO` e siga `.claude/rules/imagem/modo-de-imagem.md`. Com o modo definido, a pergunta não aparece e a imagem sai pelo caminho escolhido.
+
 ### 3. Roteamento
 
 Conforme a resposta:
@@ -256,6 +262,7 @@ O contexto do produto ativo (Passo 0) já está carregado. As sub-skills NÃO pr
 - Nunca pular a pergunta de roteamento, exceto quando o aluno mencionou explicitamente o nome do formato na primeira mensagem (atalho do Passo 1).
 - As sub-skills herdam todas as regras globais do CLAUDE.md. Light Copy, auto-revisão obrigatória de copy, anúncio de próximo passo, aprovação antes de salvar, acentuação correta em pt_BR.
 - O orquestrador NÃO gera copy nem texto de anúncio. Apenas roteia.
+- Regra do projeto que vale para toda sub-skill, junto das regras globais: filtro de copy na imagem, com cenário e objetos que só o público reconhece no prompt visual, e palavras ou frases do público no título (`.claude/skills/revisora/references/filtro-de-copy.md`). Cenário neutro só quando o formato pedir.
 - Cada sub-skill tem fluxo próprio. O orquestrador não define perguntas, opções de saída ou regras de geração. Quem define isso é o arquivo da sub-skill.
 - Se o aluno escolher um número inválido (fora de 1 a 29), repetir o menu de forma curta sem mostrar a descrição das opções de novo.
 - Se a sub-skill terminar e o aluno quiser criar outro criativo de outro formato, retornar a esta skill (`/criativo-estatico`) em vez de chamar a outra sub-skill direto. O Passo 0 garante contexto fresco.

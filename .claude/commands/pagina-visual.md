@@ -1,6 +1,7 @@
 ---
 name: workshop-marketing:pagina-visual
 description: Criar página de vendas a partir de prints de referência do aluno + copy aprovada. Cada print vira uma cópia HTML com design 100% preservado (sem harmonização global). Seções sem print são geradas a partir do design system extraído das cópias existentes. Montagem final concatena tudo em vendas-{slug}.html.
+categoria: Infraestrutura de Página
 ---
 
 # Página Visual. Clone de prints + copy aprovada
@@ -213,6 +214,8 @@ O script:
 5. Deduplica fontes do Google entre cópias
 6. Concatena tudo num HTML final
 7. Salva em `paginas/vendas-{slug}.html`
+
+Depois de montar, se a página tem botão de compra (link da Hotmart, Kiwify, Eduzz, Cakto ou Pepper), leia `.claude/rules/rastreio/rastreio-de-vendas.md` e insira o trecho da seção 3 antes do `</body>`, uma vez só, para a página levar o `sck` e as UTMs da visita até o checkout.
 
 Confirme:
 

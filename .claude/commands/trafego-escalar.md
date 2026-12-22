@@ -1,6 +1,7 @@
 ---
 name: workshop-marketing:trafego-escalar
 description: Escala campanhas Meta Ads já validadas e performando, sem destruir aprendizado. Cobre 6 modos (vertical, horizontal, vertical+horizontal, consolidação CBO, campanha Advantage, carteira) e 3 velocidades (conservadora +15%/72h, normal +20%/24h, agressiva +30 a +50%/24h). Revalida critérios de gatilho a cada incremento (incluindo lucro/dia ≥ 0 quando a margem é coletada), calcula o risco de cada incremento, protege o caixa da conta sob teto, aplica freios escalonados (leve, médio, total) e devolve handoff para /trafego-otimizar quando o freio total aciona. Recusa rodar sem sinal de prontidão. Use quando o aluno pedir "escalar campanha", "aumentar budget", "subir verba", "duplicar conjunto vencedor", "expandir audiência", "consolidar em CBO", "campanha Advantage", ou quando /trafego-otimizar emitiu sinal_para_escala.pronta=true.
+categoria: Tráfego Pago
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Skill, AskUserQuestion
 model: sonnet
 ---
@@ -162,7 +163,7 @@ Por quê: [justificativa baseada em frequência/audiência/ciclo/vencedores na c
 Digite o número:
 ```
 
-> **Lembrete Advantage:** exige no mínimo 5 anúncios vencedores no mesmo produto/funil. Vencedor segue a definição única da SKILL (Passo 0.75.1, Leitura 1): 50 conversões em low e middle ticket ou 30 em high ticket na janela média da trilha, ou `validado` num teste da `/trafego-testes`. Abaixo disso, o algoritmo Advantage+ não tem espaço de iteração suficiente: sugerir produzir mais criativos (`/copy-anuncio` + `/criativo-estatico`) e validá-los antes via `/trafego-testes`.
+> **Lembrete Advantage:** só com 50 compras ou mais nos últimos 28 dias e aluno no nível Hard ou acima, caso a caso com o analisador (seção 1.3 do `/trafego-criar-campanha`). Exige no mínimo 5 anúncios vencedores no mesmo produto/funil. Vencedor segue a definição única da SKILL (Passo 0.75.1, Leitura 1): 50 conversões em low e middle ticket ou 30 em high ticket na janela média da trilha, ou `validado` num teste da `/trafego-testes`. Abaixo disso, o algoritmo Advantage+ não tem espaço de iteração suficiente: sugerir produzir mais criativos (`/copy-anuncio` + `/criativo-estatico`) e validá-los antes via `/trafego-testes`.
 
 > **Modo Carteira:** requer teto de gasto da conta declarado pelo aluno (sem teto declarado, a Carteira não roda: pedir o teto no 2.3). Gera plano em 2 fases: Fase 1 (handoff para `/trafego-otimizar`: cortes e realocações) + Fase 2 (escalar executa: incrementos nos vencedores). A escalar NÃO executa cortes diretamente. Como o plano atravessa duas skills, só roda com o plano completo numerado e um **"aprovar tudo"** explícito (modo lote pré-aprovado do CLAUDE.md). Ver §3.6 da SKILL.
 

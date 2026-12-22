@@ -1,6 +1,7 @@
 ---
 name: workshop-marketing:copy-social
 description: Criar conteúdo para redes sociais. Carrossel, roteiro de Reels e linha editorial de 30 dias. Baseado nas Urgências Ocultas e Decorados do produto ativo.
+categoria: Conteúdo e Criativos
 ---
 
 # Conteúdo Social
@@ -91,6 +92,7 @@ Resumo:
 Antes de escrever, leia `.claude/skills/revisora/references/manual-copy.md` e aplique. Toda peça passa pela skill `revisora` antes de ir ao usuário.
 
 - Gancho: afirmação contra-intuitiva, paradoxo ou revelação. NUNCA pergunta.
+- **Filtro de copy no começo:** pelo menos um sinal que só o público reconhece (ambiente, palavras, objetos, frases ou sons do nicho) nos 3 primeiros segundos, na primeira imagem ou na primeira linha, para quem não é do público passar reto. Regra e exemplos em `.claude/skills/revisora/references/filtro-de-copy.md`.
 - Entregar valor real dentro do post: quem lê aprende ou se reconhece.
 - Produto não aparece nos primeiros slides ou nos primeiros 3 segundos.
 - Uma ideia por post, um CTA por post.
@@ -186,6 +188,7 @@ Entregável: 7 roteiros completos, um por categoria, prontos para gravar.
 - Distribuir nos Baldes de Conteúdo do idconsumidor (se existir)
 - Alternar formatos: carrossel, reels, stories, post estático
 - CTAs estratégicos progredindo: seguidores, leads, vendas
+- Quem vai produzir o mês inteiro em volume, com calendário por objetivo da Mandala e leitura dos números, usa o `/fluxo-copia-e-cola-2026:mandala-em-volume`. Avise isso ao aluno numa linha antes de montar a linha editorial.
 - Para cada dia: tema, urgência ou decorado de origem, formato e objetivo
 
 ### 4. Aprovação e Salvar

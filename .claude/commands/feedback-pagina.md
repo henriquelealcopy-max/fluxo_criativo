@@ -1,6 +1,7 @@
 ---
 name: vtsd-correcao-pv
 description: Faz correção completa de página de vendas como Nav do Fluxo. Analisa copy (estrutura 8D, light copy, premissas, bullets), design (hierarquia visual, CTA, legibilidade, anti-cara-de-IA) e depoimentos em vídeo, em blocos separados para resposta rápida. Carrega citações originais do Leandro Ladeira como régua de feedback, usa páginas de referência VTSD como ponto de comparação, aplica checklist anti-cara-de-IA no design e tem protocolo de escalada para casos difíceis. Use esta skill SEMPRE que o usuário quiser revisar ou corrigir uma página de vendas, pedir feedback de PV, mencionar "corrigir minha página", "analisar minha PV", "o que está errado na minha página", "feedback de depoimentos", "avaliar meus depoimentos", ou enviar um link de página de vendas para revisão. Também acione quando o usuário disser "olha minha PV" ou "pode dar um feedback?".
+categoria: Feedback
 ---
 
 # VTSD. Correção de Página de Vendas
@@ -103,6 +104,7 @@ Para produto até R$97, o método não pode ter 8 passos elaborados. Precisa ser
 **Depoimentos:**
 - Cada depoimento precisa de headline curiosa antes (não o nome da pessoa)
 - Depoimento que só elogia sem resultado específico: remover
+- Depoimentos reais que o aluno mandar para avaliar (e os bons que já estão na página) vão para `meus-produtos/{ativo}/depoimentos.md`, com a confirmação dele (leia antes a regra `.claude/rules/copy/depoimentos-do-produto.md`). A sugestão de troca usa primeiro os que já estão nesse arquivo
 - Depoimento que faz comparação negativa com o mercado: remover
 - O primeiro depoimento é o mais importante. Precisa ser o mais forte
 - Em prints e áudios, marcar em negrito as palavras de resultado mais fortes

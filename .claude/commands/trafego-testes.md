@@ -1,6 +1,7 @@
 ---
 name: workshop-marketing:trafego-testes
 description: Cria testes A/B disciplinados e variações estruturadas no Meta Ads, pelo MCP da Meta (padrão) ou pela Marketing API (modo App). Cobre A/B de criativo, headline, audiência, faixa etária, posicionamento, lance, estrutura e CTA, duplicar campanha, conjunto ou anúncio mudando UMA coisa só, e campanha de remarketing completa (público + campanha). Toda criação nasce pausada e documenta a hipótese; no 7º dia, a opção [11] lê o resultado, classifica, registra o aprendizado e sugere o próximo teste. Use quando o aluno pedir "testar A vs B", "duplicar minha melhor campanha mudando a idade", "criar campanha de remarketing", "Reels vs Feed", "broad vs segmentado", "como ficou meu teste".
+categoria: Tráfego Pago
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Skill, AskUserQuestion
 model: sonnet
 ---
@@ -99,6 +100,8 @@ Se 3: seguir para o Passo 3.
 | [11] | `sub-skills/leitura-resultado.md` (lê no 7º dia, classifica, registra) |
 
 > **Opção [11]:** pular os Passos 3 a 6. A `leitura-resultado.md` tem o próprio fluxo de 8 passos.
+
+> **Teste de anúncio ([1] criativo, [2] headline, [8] CTA e a [9] quando muda criativo ou headline):** roda sempre numa campanha nova `[WS-AB]`, separada da que está no ar, e todo no manual (público, posicionamento e criativo sem Advantage+). O [7] A/B de estrutura só vale para conta com 50 compras ou mais em 28 dias e nível Hard ou acima. Regra em `sub-skills/ab-generico.md`, logo depois do Mapa das 8 dimensões.
 
 ---
 

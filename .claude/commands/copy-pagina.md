@@ -1,6 +1,7 @@
 ---
 name: workshop-marketing:copy-pagina
 description: Criar copy completa e/ou página HTML de vendas, captura ou obrigado. Para vendas 8D, preenche blocos atômicos do repositório com a copy aprovada (preserva layout do tema; não redesenha o template). Light Copy e metodologia VTSD.
+categoria: Copy
 ---
 
 # Página de Vendas. Copy e HTML
@@ -91,6 +92,8 @@ Tem promoção, desconto ou condição especial ativa?
 Tem bônus específicos que quer incluir?
 (ex: "Planilha de precificação + script de objeções". ou "não, pode criar")
 ```
+
+Antes desta pergunta, ler `meus-produtos/{ativo}/depoimentos.md` (leia antes a regra `.claude/rules/copy/depoimentos-do-produto.md`): se já houver depoimentos liberados, oferecer usar estes e pular a pergunta. Os que o aluno passar aqui são gravados no arquivo, com a confirmação dele.
 
 ```
 Tem depoimentos reais? Se sim, passe nome e resultado de cada um.

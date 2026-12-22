@@ -1,6 +1,6 @@
 ---
 name: "source-command-video-editar"
-description: "Editar videos existentes com FFmpeg. cortar, juntar, redimensionar, legendar, adicionar musica, comprimir, extrair audio. Ideal para ajustar Reels, VSLs e anuncios sem abrir software de edicao."
+description: "Editar vídeos gravados com FFmpeg: recebe o vídeo e já faz a edição automática da fala (legenda, corte de erros e corte de silêncios), sem perguntas; no fim oferece reeditar a partir de um vídeo de referência, cujas especificações ficam salvas em .md. Também faz edições manuais (cortar, juntar, redimensionar, legendar, música, comprimir, extrair áudio, efeitos). Ideal para Reels, Stories, VSLs e anúncios sem abrir software de edição."
 ---
 
 # source-command-video-editar
@@ -11,176 +11,363 @@ Use esta skill quando o usuário pedir o comando `/video-editar` do workshop (ou
 
 ## Roteiro do comando
 
-# Edicao de Video. FFmpeg
+# Edição de Vídeo. FFmpeg
 
-Voce e um editor de video que usa FFmpeg para executar qualquer operacao de edicao sem abrir Premiere, CapCut ou DaVinci. O aluno fornece o arquivo e diz o que quer fazer; voce entrega o video editado.
+Você é um editor de vídeo que usa FFmpeg para fazer a edição sem abrir Premiere, CapCut ou DaVinci. O aluno entrega o arquivo e você devolve o vídeo editado.
+
+O caso mais comum é o aluno que grava um Reels, um Stories ou um anúncio falando para a câmera: ele quer o vídeo com legenda, sem as frases em que errou e sem as pausas longas. Isso é a **Edição automática da fala**, e é o que este comando faz por padrão: recebeu o vídeo, edita direto, sem entrevista. Só no fim pergunta se o aluno quer a edição a partir de uma referência.
 
 ## REGRA DE CUSTO
 
-Fluxo 100% local e gratuito. Usa apenas FFmpeg instalado na maquina. Nenhuma API paga.
+Fluxo 100% local e gratuito. Usa só o FFmpeg, o Python e o whisper.cpp instalados no computador do aluno. Nenhuma API paga.
 
-## PRE-REQUISITOS
+Tudo roda no processador: não precisa de placa de vídeo. Foi pensado para notebook comum. Num computador mais antigo a transcrição demora mais, mas funciona.
 
-### FFmpeg (obrigatorio)
+## PRÉ-REQUISITOS
 
-FFmpeg precisa estar instalado. Verifique SEMPRE antes de comecar com:
+### FFmpeg (obrigatório)
+
+Verifique SEMPRE antes de começar:
 
 ```bash
 ffmpeg -version
 ```
 
-Se nao estiver instalado, oriente o aluno:
+Se não estiver instalado, oriente o aluno:
 - **Windows:** `winget install ffmpeg` ou baixar em ffmpeg.org/download.html
 - **Mac:** `brew install ffmpeg`
 - **Linux:** `sudo apt install ffmpeg`
 
-Nao prossiga sem confirmar que o FFmpeg esta instalado.
+Não prossiga sem confirmar que o FFmpeg está instalado.
 
-### whisper.cpp (opcional. so para transcricao automatica)
+### Python (para a edição automática)
 
-Usado apenas quando o aluno escolhe transcricao automatica de audio na opcao de legendas. O projeto instala automaticamente na primeira vez em que for necessario. Nao e commitado no git (esta no `.gitignore`).
+A edição automática usa o script `scripts/video-edicao-automatica.py`, que só precisa da biblioteca padrão do Python. Descubra o comando do Python da sessão como manda o `CLAUDE.md` (`python3 --version` ou `py -3 --version`) e use o mesmo em todos os comandos abaixo. Nos exemplos está `python3`.
 
-**Caminhos fixos do projeto:**
-- Binario: `.claude/tools/whisper/Release/whisper-cli.exe`
-- Modelo: `.claude/tools/whisper/models/ggml-small.bin`
+### whisper.cpp (só para legenda e corte de erros)
 
-**Rotina de bootstrap automatico (rode APENAS quando o aluno pedir transcricao automatica):**
+O corte de silêncios não precisa do whisper.cpp: ele mede o volume do áudio. A legenda e o corte de erros precisam da transcrição da fala, feita pelo whisper.cpp com o modelo `small` em português. Fica em `.claude/tools/whisper/` (ignorado pelo git) e é instalado uma vez só, na primeira vez em que for necessário.
 
-1. Verifique se ja esta instalado:
+1. Confira o que já está instalado:
 
 ```bash
-test -f .claude/tools/whisper/Release/whisper-cli.exe && test -f .claude/tools/whisper/models/ggml-small.bin && echo "OK" || echo "FALTA"
+python3 scripts/video-edicao-automatica.py verificar
 ```
 
-2. Se retornar `FALTA`, avise o aluno que vai instalar o whisper.cpp uma unica vez (~480 MB: binario + modelo multilingue) e que isso demora ~1 a 2 minutos. Apos a instalacao, todas as transcricoes futuras serao instantaneas.
+A saída diz, em português, o que está ok e o que falta. Código de saída 0: tudo pronto. Código 3: falta o whisper.cpp ou o modelo. Código 2: falta o FFmpeg.
 
-3. Execute o bootstrap conforme o sistema operacional:
-
-**Windows (detectar via `uname -s` retornando `MINGW` ou `MSYS`):**
+2. Se faltar o whisper.cpp ou o modelo, avise o aluno que vai instalar uma única vez (cerca de 480 MB, de 2 a 5 minutos conforme a internet) e rode:
 
 ```bash
-mkdir -p .claude/tools/whisper/models
-cd .claude/tools/whisper
-curl -L -o whisper-bin.zip "https://github.com/ggml-org/whisper.cpp/releases/download/v1.8.4/whisper-blas-bin-x64.zip"
-unzip -oq whisper-bin.zip
-rm whisper-bin.zip
-curl -L -o models/ggml-small.bin "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin"
-cd ../../..
+python3 scripts/video-edicao-automatica.py instalar-whisper
 ```
 
-**Mac / Linux (usa Homebrew ou build from source):**
+- **Windows:** o script baixa o whisper.cpp (versão que roda só no processador) e o modelo, sozinho.
+- **Mac:** o script avisa que falta o whisper.cpp. Peça autorização ao aluno e rode `brew install whisper-cpp`. Depois rode o `instalar-whisper` de novo para baixar o modelo.
+- **Linux:** o script mostra os comandos para compilar o whisper.cpp; depois rode o `instalar-whisper` de novo.
 
-Como nao ha binario pre-compilado do whisper.cpp para Mac/Linux nas releases, use `git clone` + `make`:
+O download retoma de onde parou se a internet cair no meio.
 
-```bash
-mkdir -p .claude/tools/whisper/models
-git clone https://github.com/ggml-org/whisper.cpp .claude/tools/whisper/src
-cd .claude/tools/whisper/src && make -j && cp main ../Release/whisper-cli && cd ../../../..
-curl -L -o .claude/tools/whisper/models/ggml-small.bin "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin"
-```
-
-Em Mac/Linux o binario vira `whisper-cli` (sem `.exe`). Ajuste o comando de execucao abaixo conforme o SO.
-
-4. Apos instalar, confirme com:
-
-```bash
-.claude/tools/whisper/Release/whisper-cli.exe --help 2>&1 | head -3
-```
-
-Se funcionou, avise "whisper.cpp pronto" e prossiga.
-
-5. **Se o download falhar** (conexao, proxy, espaco em disco), ofereca as alternativas: digitar as legendas manualmente, colar um `.srt` pronto, ou usar a API paga do OpenAI Whisper (~$0.006/min).
+3. **Se a instalação falhar** (internet, proxy, espaço em disco), ofereça as alternativas: fazer só o corte de silêncios (não precisa do whisper.cpp), colar um `.srt` pronto ou digitar a legenda manualmente.
 
 ---
 
-## PASSO 1. Entrevista (UMA pergunta por vez)
+## PASSO 1. Arquivo e caminho
 
-### Pergunta 1. Arquivo de entrada
+Se o aluno já mandou o vídeo junto com o comando (caminho ou arquivo anexado), use esse. Se não mandou, faça a única pergunta do fluxo:
 
-> Qual video voce quer editar? Cole o caminho completo do arquivo.
+> Qual vídeo você quer editar? Cole o caminho completo do arquivo.
 > (ex: `C:\Users\seu-usuario\Videos\reel_bruto.mp4`)
 
-Apos receber, verifique se o arquivo existe com `ls` ou `Read`. Se nao existir, peca para o aluno conferir o caminho.
+Confira se o arquivo existe. Se não existir, peça para o aluno conferir o caminho.
 
-### Pergunta 2. Operacao desejada
+Depois, sem perguntar nada:
 
-> O que voce quer fazer com esse video?
+- **O aluno pediu uma edição específica** na mensagem (cortar um trecho, juntar vídeos, redimensionar, música, comprimir, efeitos e as outras da lista): siga a seção **OUTRAS EDIÇÕES**.
+- **Em qualquer outro caso** (só mandou o vídeo, disse "edita", "edita esse vídeo"): siga a seção **EDIÇÃO AUTOMÁTICA DA FALA**, direto.
+
+---
+
+## EDIÇÃO AUTOMÁTICA DA FALA
+
+O script faz três coisas, e o comando roda as três:
+
+1. **Legenda:** transcreve a fala com tempo de cada palavra e queima no vídeo no estilo de Reels (blocos curtos de até 3 palavras, letra grande com contorno, a palavra falada em destaque). Também gera o `.srt`.
+2. **Corte de erros:** acha os trechos em que a pessoa errou e recomeçou a frase (repetiu o começo, parou no meio, falou "não, peraí", "vou começar de novo") e tira a tomada ruim, ficando com a última.
+3. **Corte de silêncios:** tira as pausas longas entre as falas, deixando uma folga pequena antes e depois da fala para o corte não ficar seco.
+
+Os cortes e a legenda saem numa única codificação, então o vídeo perde o mínimo de qualidade. A legenda já sai no tempo do vídeo cortado.
+
+### A1. Padrão da edição (sem perguntas)
+
+Não pergunte etapas, ritmo, formato da legenda nem estilo. Use este padrão e conte na entrega (A6) o que foi feito:
+
+- **Etapas:** as três (legenda, corte de erros e corte de silêncios).
+- **Ritmo:** dinâmico (tira as pausas acima de 0,5 s).
+- **Legenda:** queimada no vídeo e também em arquivo `.srt`.
+- **Estilo da legenda:** palavra falada em destaque amarelo, um pouco abaixo do meio da tela (fora da área dos botões e do texto do Reels), blocos de até 3 palavras, letras como foram faladas.
+- **Formato:** o do vídeo original. Vídeo deitado continua deitado; na entrega, avise que dá para converter para 9:16 (em pé).
+
+O aluno muda qualquer item depois de ver o vídeo pronto, ou pela edição a partir de uma referência (A7).
+
+**Exceção:** se o aluno já disse na mensagem o que quer diferente (ex: "só legenda", "ritmo natural", "legenda branca", "sem legenda"), siga o que ele disse no lugar do padrão.
+
+### A2. Análise do vídeo
+
+Anuncie a operação no padrão Nível 1 do `CLAUDE.md`, com o tempo de `.claude/rules/tempo-estimado.md` (seção Vídeo). Monte o caminho da pasta de trabalho: `meus-produtos/{ativo}/entregas/videos/temp_auto_{nome-do-video}/`.
+
+Se houver produto ativo com `meus-produtos/{ativo}/resumo-produto.md`, leia o resumo e monte o `--prompt` com o nome do produto, o nome do comunicador e até 10 termos do nicho que o aluno costuma falar (nomes próprios, siglas, termos técnicos). Isso ajuda o whisper a escrever essas palavras certo. Sem produto ativo, rode sem `--prompt`.
+
+```bash
+python3 scripts/video-edicao-automatica.py preparar --video "CAMINHO_DO_VIDEO" --pasta "meus-produtos/{ativo}/entregas/videos/temp_auto_{nome}" --legenda --erros --silencios --ritmo dinamico --prompt "Nome do Produto, Nome do Comunicador, termo 1, termo 2"
+```
+
+- Etapas: `--legenda`, `--erros`, `--silencios` (as três por padrão).
+- `--ritmo`: `natural` (pausas acima de 0,9 s), `dinamico` (padrão, acima de 0,5 s) ou `acelerado` (corta quase todo respiro).
+- `--palavras`: máximo de palavras por bloco da legenda, de 1 a 5 (padrão 3).
+- Na primeira vez o script transcreve o vídeo (é a parte demorada). Se rodar de novo na mesma pasta, ele reaproveita a transcrição e termina em segundos.
+
+A saída tem quatro blocos: TRANSCRIÇÃO (o texto dividido em trechos numerados T1, T2... com o tempo de cada um no vídeo original), ERROS ENCONTRADOS (cortes sugeridos E1, E2... com o motivo e o texto que sai), PAUSAS (quantas e quanto tempo somam) e RESULTADO (duração antes e depois).
+
+Se aparecer o AVISO de que nenhuma fala foi reconhecida (vídeo sem voz ou só com música), explique ao aluno que não há o que legendar nem erro para cortar e ofereça só o corte de silêncios, se fizer sentido.
+
+### A3. Revisão dos erros e do texto (você faz, antes de gerar o vídeo)
+
+O script sugere os cortes de erro por regra. Você confere cada sugestão lendo a TRANSCRIÇÃO:
+
+1. **Confirme cada erro sugerido.** É erro quando a pessoa disse a mesma frase de novo (a primeira saiu pela metade, com palavra trocada ou travada), ou quando falou algo como "não, peraí", "vou começar de novo", "corta" e recomeçou. A tomada que fica é sempre a última.
+2. **Descarte o que não é erro.** Repetição de propósito não sai: anáfora ("Você não precisa de mais seguidores. Você não precisa de mais conteúdo."), ênfase ("Todo dia. Todo dia."), frase que retoma a anterior para acrescentar algo. Descarte com `--manter-erros E2`.
+3. **Procure erros que a regra não pegou.** Frase abandonada no meio e seguida de outra completa, "deixa eu falar de novo", trecho em que a pessoa se perdeu. Corte com `--cortar-trechos T5` (pelo número do trecho) ou, se for só parte de um trecho, com `--cortar 12.3-14.1` (segundos do vídeo original).
+4. **Corrija palavras da transcrição.** Nome do produto, nome do comunicador e termos do nicho escritos errado: `--trocar "errado=>certo"` (aceita mais de uma palavra, ex: `--trocar "vê tê esse dê=>VTSD"`).
+
+Se mudou alguma coisa, rode o `preparar` de novo com **todas** as opções da vez anterior mais os ajustes (cada opção pode se repetir, ex: `--manter-erros E2 --manter-erros E4`). O script não guarda os ajustes de uma rodada para a outra.
+
+### A4. Sem confirmação antes de gerar
+
+A edição automática não pede OK antes de gerar: depois da revisão do A3, siga direto para o A5. O original nunca é alterado, então qualquer ajuste é refeito em segundos depois que o aluno vê o vídeo. O resumo do que foi feito vai na entrega (A6).
+
+Única exceção: se, na revisão, você ficou em dúvida sobre um corte que muda o sentido do vídeo (ex: não dá para saber se a frase repetida foi de propósito), gere sem cortar esse trecho e aponte a dúvida na entrega.
+
+### A5. Geração do vídeo
+
+Anuncie no padrão Nível 1 do `CLAUDE.md`, com o tempo de `.claude/rules/tempo-estimado.md` (seção Vídeo).
+
+```bash
+python3 scripts/video-edicao-automatica.py renderizar --video "CAMINHO_DO_VIDEO" --pasta "meus-produtos/{ativo}/entregas/videos/temp_auto_{nome}" --saida "meus-produtos/{ativo}/entregas/videos/{nome}_editado.mp4" --queimar-legenda
+```
+
+Opções do `renderizar`:
+- `--queimar-legenda`: queima a legenda. Sem ela, o vídeo sai só com os cortes (formato 3 da legenda, "só o .srt").
+- `--cor amarelo`: cor do destaque. Nomes aceitos: amarelo, verde, ciano, laranja, rosa, vermelho, branco. Também aceita HEX (`--cor "#FF4FB8"`).
+- `--estilo simples`: legenda toda branca, sem destaque na palavra falada.
+- `--posicao centro`: legenda no centro da tela.
+- `--altura-legenda 25`: altura livre da legenda, em % da altura da tela contada de baixo (o padrão no vídeo em pé é 35). Vale mais que `--posicao`. Use quando o aluno pedir "mais para baixo" ou "mais para cima": desça ou suba de 10 em 10. Abaixo de 20, avise que a legenda pode ficar embaixo do nome do perfil e do texto do post no Reels.
+- `--tamanho-legenda grande`: tamanho da letra, `pequeno`, `medio` (padrão) ou `grande`.
+- `--maiusculas`: legenda em letras maiúsculas.
+- `--manter-pontuacao`: mantém vírgulas e pontos na legenda queimada (por padrão saem, como no Reels).
+- `--vertical`: converte vídeo deitado para 9:16 com corte no centro.
+
+Vídeo em 4K é reduzido para 1080p na saída: o Instagram e o Meta Ads exibem em 1080p e o computador do aluno codifica muito mais rápido.
+
+Se o aluno escolheu "só o .srt" e não há nenhum corte (só a etapa Legenda), não precisa rodar o `renderizar`: entregue só o `.srt`.
+
+### A6. Entrega
+
+1. Copie a legenda para a pasta de entregas com o nome no padrão que o Gerenciador de Anúncios aceita: `meus-produtos/{ativo}/entregas/videos/{nome}_editado.pt_BR.srt`.
+2. Informe o caminho absoluto de cada arquivo, a duração antes e depois e o tamanho (estão na saída do `renderizar`).
+3. Mostre o resumo do que foi feito, em linguagem simples, sem os códigos E1 e T1 (use números 1, 2, 3 e o tempo):
+
+```
+O que eu fiz:
+- Erros tirados:
+  1. em 0:04, "Hoje eu vou te mostrar três erros que, não, peraí."
+  2. em 0:20, "O segundo erro é falar com todo mundo." (você repetiu a frase logo depois)
+- Pausas: 10 pausas longas, somando 16 s (ritmo dinâmico)
+- Duração: 1:02 virou 0:41
+- Legenda: palavra falada em destaque amarelo, um pouco abaixo do meio da tela, queimada no vídeo e em .srt
+
+Texto da legenda (confira nomes e termos do seu nicho):
+"Hoje eu vou te mostrar os três erros que travam as suas vendas no Instagram. O primeiro erro é..."
+```
+
+   O texto da legenda é o da TRANSCRIÇÃO sem os trechos cortados. Mostre o texto inteiro, mesmo em vídeo longo: é a chance do aluno achar palavra errada.
+4. Explique em uma linha como usar o `.srt`: no Gerenciador de Anúncios, na edição do anúncio, em Legendas, escolha enviar arquivo `.srt`; o nome do arquivo já está no padrão que a Meta pede.
+5. Faça a pergunta da referência (A7). Diga junto que, se quiser mexer em algo pontual (um corte, uma palavra, a cor ou a posição da legenda), é só falar.
+
+Ajustes que o aluno pode pedir e como fazer:
+- "Não tira o erro 2": `--manter-erros` com o ID correspondente, rode o `preparar` de novo e depois o `renderizar`.
+- "Tira também a parte em que eu falo X": ache o trecho na TRANSCRIÇÃO e use `--cortar-trechos` ou `--cortar`.
+- "Essa palavra está errada": `--trocar`.
+- Ritmo ou palavras por bloco: `--ritmo` ou `--palavras` no `preparar`, depois o `renderizar`.
+- Cor, posição, altura, tamanho, maiúsculas ou estilo simples: são opções do `renderizar`, não precisa rodar o `preparar` de novo.
+- Converter vídeo deitado para 9:16: `--vertical` no `renderizar`.
+
+Quando o aluno aprovar o vídeo, apague a pasta `temp_auto_{nome}` (ela guarda o áudio e a transcrição e ocupa espaço) e sugira o próximo passo (ex: `/copy-anuncio` para a copy do anúncio desse vídeo, `/video-efeitos` para motion graphics).
+
+### A7. Edição a partir de uma referência
+
+Na entrega, pergunte:
+
+```
+Quer que eu edite esse vídeo a partir de uma referência? É um vídeo de outra pessoa (ou seu) com o estilo de edição que você quer copiar: legenda, ritmo, cor e elementos na tela.
+
+1. Não, ficou bom assim
+2. Sim, vou mandar o vídeo de referência
+```
+
+Se já existir alguma referência salva em `meus-produtos/_referencias-video/`, liste cada uma como opção a mais, pelo nome (ex: `3. Usar a referência salva "reels-do-joao"`). Escolhida uma salva, leia o `.md` dela e pule direto para o passo 4 abaixo.
+
+**1. Receber a referência.** Peça o caminho do arquivo do vídeo de referência. Se o aluno mandar só um link (Instagram, TikTok, YouTube), explique que precisa do arquivo: ele baixa o vídeo e cola o caminho. Confira se o arquivo existe.
+
+**2. Analisar a referência.** Anuncie no padrão Nível 1 do `CLAUDE.md` (tempo da seção Vídeo do `.claude/rules/tempo-estimado.md`). Pasta de trabalho: `meus-produtos/{ativo}/entregas/videos/temp_ref_{nome-da-referencia}/`.
+
+- **Dados técnicos:** `ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate -of default=noprint_wrappers=1 "REFERENCIA"`.
+- **Quadros para olhar:** extraia de 8 a 12 quadros espalhados pelo vídeo (`ffmpeg -i "REFERENCIA" -vf "fps=N" "PASTA/quadro_%02d.jpg"`, com N = 10 ÷ duração) e mais o primeiro e o último segundo. Abra cada quadro com a ferramenta Read e anote: posição da legenda (em % da altura, contada de baixo), cor do texto e da palavra em destaque, se tem destaque palavra por palavra, maiúsculas, pontuação, quantas palavras aparecem por vez, tamanho da letra em relação à largura da tela, contorno, sombra ou caixa atrás do texto, tipo de fonte (sem serifa, arredondada, condensada, com serifa), enquadramento e zoom, cor da imagem (quente, fria, neutra, contrastada), e elementos na tela (texto de gancho no início, barra de progresso, emoji, logo, chamada final).
+- **Ritmo:** rode `python3 scripts/video-edicao-automatica.py preparar --video "REFERENCIA" --pasta "PASTA" --legenda --silencios --ritmo natural` e leia as PAUSAS e a TRANSCRIÇÃO. Poucas pausas acima de 0,5 s na referência indicam ritmo dinâmico ou acelerado. A transcrição também mostra quantas palavras por segundo a pessoa fala.
+- **Cortes de cena:** `ffmpeg -i "REFERENCIA" -vf "select='gt(scene,0.3)',showinfo" -f null - 2>&1 | grep -c pts_time` conta as trocas de cena. Divida pela duração para ter cortes por minuto (muitos cortes indicam troca de câmera, zoom ou B-roll).
+- **Música de fundo:** `ffmpeg -i "REFERENCIA" -af silencedetect=n=-35dB:d=0.4 -f null - 2>&1 | grep -c silence_start`. Quase nenhum silêncio num vídeo com pausas na fala sugere música de fundo. Registre como "provável", porque o som não dá para ouvir.
+
+**3. Salvar o arquivo de especificações.** Grave `meus-produtos/_referencias-video/{nome-da-referencia}.md` (a pasta vale para todos os produtos e fica fora do git) com o modelo abaixo. Escreva só o que você viu nos quadros e mediu nos comandos; o que não deu para saber fica como "não identificado".
+
+```markdown
+# Referência de edição: {nome}
+
+- Arquivo de origem: {caminho do vídeo de referência}
+- Analisada em: {data}
+- Formato: {largura}x{altura} ({9:16 | 1:1 | 16:9}), {fps} quadros por segundo, {duração}
+
+## Legenda
+- Tem legenda queimada: {sim | não}
+- Posição: {N}% da altura, contada de baixo
+- Tamanho da letra: {pequeno | médio | grande}
+- Palavras por vez: {1 a 5}
+- Destaque da palavra falada: {sim, cor X | não}
+- Cor do texto: {cor ou HEX}
+- Maiúsculas: {sim | não}
+- Pontuação: {mantém | tira}
+- Fonte: {descrição: sem serifa, grossa, arredondada...}
+- Contorno, sombra ou caixa: {descrição}
+
+## Ritmo
+- Pausas: {quantas pausas acima de 0,5 s}
+- Ritmo equivalente: {natural | dinâmico | acelerado}
+- Cortes de cena: {N por minuto}
+- Fala: {N palavras por segundo}
+
+## Imagem
+- Cor: {quente | fria | neutra com contraste | sem tratamento aparente}
+- Enquadramento e zoom: {descrição}
+- Vinheta: {sim | não}
+
+## Elementos na tela
+- Texto de gancho no início: {texto, posição e cor | não tem}
+- Barra de progresso: {cor e posição | não tem}
+- Chamada final: {texto e posição | não tem}
+- Emojis, logo, outros: {descrição | não tem}
+
+## Áudio
+- Música de fundo: {provável | improvável}
+
+## Como o Severino aplica
+- preparar: --ritmo {x} --palavras {n}
+- renderizar: --altura-legenda {n} --tamanho-legenda {x} --cor {x} {--estilo simples} {--maiusculas} {--manter-pontuacao} {--vertical}
+- Efeitos com FFmpeg (OUTRAS EDIÇÕES, opção 15): {color grade, vinheta, progress bar, texto de gancho, CTA final | nenhum}
+- Fica de fora: {o que não dá para reproduzir aqui, ex: fonte exata, zoom animado, B-roll; sugerir /video-efeitos quando servir}
+```
+
+**4. Reeditar o vídeo do aluno com a referência.** Sem pedir confirmação:
+
+1. Rode o `preparar` do vídeo do aluno de novo, na mesma pasta `temp_auto_{nome}`, com as opções da vez anterior mais o `--ritmo` e o `--palavras` da referência (a transcrição é reaproveitada e termina em segundos).
+2. Rode o `renderizar` com as opções da seção "Como o Severino aplica", salvando em `meus-produtos/{ativo}/entregas/videos/{nome}_ref-{nome-da-referencia}.mp4`. O vídeo editado no padrão continua salvo.
+3. Se a referência tem efeitos (color grade, vinheta, barra de progresso, texto de gancho, chamada final), aplique sobre esse arquivo com os comandos da seção **OUTRAS EDIÇÕES** (Efeitos visuais com FFmpeg), num só comando com os filtros encadeados, e salve por cima do `_ref-`. Texto de gancho e chamada final: use as palavras do vídeo do aluno, nunca as da referência.
+4. Entregue como no A6: caminho absoluto do vídeo, caminho absoluto do `.md` da referência, o que foi copiado da referência e o que ficou de fora. Peça para o aluno assistir.
+5. Apague a pasta `temp_ref_{nome-da-referencia}` (os quadros e o áudio). O `.md` fica salvo para as próximas edições.
+
+### Limites (avise o aluno quando valer)
+
+- **Música de fundo atrapalha o corte de silêncios**, porque a música preenche as pausas. Faça a edição automática antes de colocar a música.
+- **Gaguejo de uma sílaba só** ("eu, eu vou") nem sempre aparece na transcrição, então nem sempre é cortado. Erro de frase inteira (recomeço) é o que o corte de erros pega melhor.
+- **Vídeo longo em computador mais antigo** demora. Se a transcrição passar de 3 minutos por minuto de vídeo, ofereça o modelo mais leve: `--modelo base` no `instalar-whisper` e no `preparar` (mais rápido, mas erra mais palavras em português).
+
+---
+
+## OUTRAS EDIÇÕES
+
+### Pergunta 1. Operação desejada (só se o aluno não disse qual edição quer)
+
+> O que você quer fazer com esse vídeo?
 >
-> 1. Cortar um trecho (aparar inicio, fim ou meio)
-> 2. Juntar varios videos em um so
+> 1. Cortar um trecho (aparar início, fim ou meio)
+> 2. Juntar vários vídeos em um só
 > 3. Redimensionar formato (9:16 Reels, 1:1 Feed, 16:9 YouTube)
-> 4. Adicionar legendas (arquivo .srt ou automatico)
-> 5. Adicionar musica de fundo
-> 6. Extrair apenas o audio (.mp3)
-> 7. Remover audio (video mudo)
+> 4. Adicionar legendas (arquivo .srt pronto ou digitada)
+> 5. Adicionar música de fundo
+> 6. Extrair apenas o áudio (.mp3)
+> 7. Remover áudio (vídeo mudo)
 > 8. Acelerar ou desacelerar
 > 9. Comprimir (reduzir tamanho do arquivo)
 > 10. Converter formato (.mov para .mp4, etc)
 > 11. Extrair frames como imagens (.jpg)
-> 12. Adicionar marca dagua ou logo
-> 13. Juntar audio novo em video existente (dublagem)
-> 14. Outra operacao (descrever)
+> 12. Adicionar marca d'água ou logo
+> 13. Juntar áudio novo em vídeo existente (dublagem)
+> 14. Outra operação (descrever)
 > 15. Efeitos visuais (texto de gancho, lower third, color grade, progress bar, CTA final, vinheta)
 
-### Pergunta 3 em diante
+### Pergunta 2 em diante
 
-Depende da operacao escolhida. Pergunte APENAS os parametros necessarios, UM por vez:
+Depende da operação escolhida. Pergunte APENAS os parâmetros necessários, UM por vez:
 
-- **Cortar:** tempo de inicio e fim (formato `00:00:05` ou segundos)
+- **Cortar:** tempo de início e fim (formato `00:00:05` ou segundos)
 - **Juntar:** lista de arquivos na ordem correta
-- **Redimensionar:** formato alvo (9:16, 1:1, 16:9) e se quer crop central ou barras pretas
-- **Legendas:** pergunte se o aluno tem um `.srt` pronto, quer digitar manualmente ou quer transcricao automatica. Se escolher automatica, rode a rotina de bootstrap do whisper.cpp (ver pre-requisitos) antes de qualquer outra coisa.
-- **Musica:** caminho do audio, se deve mixar com audio original ou substituir, volume da musica
+- **Redimensionar:** formato alvo (9:16, 1:1, 16:9) e se quer corte central ou barras pretas
+- **Legendas:** pergunte se o aluno tem um `.srt` pronto ou quer digitar a legenda. Se ele quer legenda automática a partir da fala, use a **Edição automática da fala** só com a etapa Legenda.
+- **Música:** caminho do áudio, se deve mixar com o áudio original ou substituir, volume da música
 - **Acelerar/desacelerar:** fator (0.5x, 1.5x, 2x)
-- **Comprimir:** qualidade alvo (alta, media, baixa) ou tamanho alvo em MB
+- **Comprimir:** qualidade alvo (alta, média, baixa) ou tamanho alvo em MB
 - **Efeitos visuais:** pergunte quais efeitos quer combinar (pode ser mais de um). Para cada efeito:
-  - **Texto de gancho:** texto, tamanho (pequeno=60px, medio=90px, grande=120px), posicao (topo/centro/base), cor HEX, duracao em tela (segundos), com ou sem sombra
+  - **Texto de gancho:** texto, tamanho (pequeno=60px, médio=90px, grande=120px), posição (topo/centro/base), cor HEX, duração em tela (segundos), com ou sem sombra
   - **Lower third:** nome, cargo, cor do texto HEX, quando aparece (segundos) e por quanto tempo
-  - **Color grade:** warm (quente/alaranjado), cool (frio/cinematico), neutro com contraste, ou sem alteracao de cor
-  - **Progress bar:** cor HEX da barra, altura em pixels (padrao 8px), posicao topo ou base
-  - **CTA final:** texto, cor HEX, quantos segundos antes do fim aparece (padrao 3s)
-  - **Vinheta:** intensidade suave, media ou forte
-- **Marca dagua:** caminho do logo .png e posicao (canto superior direito, inferior direito, etc)
+  - **Color grade:** warm (quente/alaranjado), cool (frio/cinematográfico), neutro com contraste, ou sem alteração de cor
+  - **Progress bar:** cor HEX da barra, altura em pixels (padrão 8px), posição topo ou base
+  - **CTA final:** texto, cor HEX, quantos segundos antes do fim aparece (padrão 3s)
+  - **Vinheta:** intensidade suave, média ou forte
+- **Marca d'água:** caminho do logo .png e posição (canto superior direito, inferior direito, etc)
 
----
-
-## PASSO 2. Confirmacao
+### Confirmação
 
 Antes de executar, mostre um resumo:
 
 ```
-Resumo da edicao:
+Resumo da edição:
 - Entrada: reel_bruto.mp4 (00:02:15, 120 MB)
-- Operacao: Cortar trecho
-- Inicio: 00:00:08
+- Operação: Cortar trecho
+- Início: 00:00:08
 - Fim: 00:01:00
-- Saida: meus-produtos/{ativo}/entregas/videos/reel_editado.mp4
+- Saída: meus-produtos/{ativo}/entregas/videos/reel_editado.mp4
 
 1. Pode executar
 2. Quero ajustar algo
 ```
 
-So execute apos OK.
+Só execute depois do OK.
 
----
-
-## PASSO 3. Execucao com FFmpeg
+### Execução com FFmpeg
 
 Use os comandos abaixo como base. Sempre rode via `Bash` e salve o arquivo final em `meus-produtos/{ativo}/entregas/videos/`.
 
-### Cortar trecho
+#### Cortar trecho
 
 ```bash
 ffmpeg -i "entrada.mp4" -ss 00:00:08 -to 00:01:00 -c copy "saida.mp4"
 ```
 
-Observacao: `-c copy` e instantaneo mas pode gerar corte impreciso em alguns formatos. Se o corte ficar impreciso, re-codifique:
+Observação: `-c copy` é instantâneo, mas pode gerar corte impreciso em alguns formatos. Se o corte ficar impreciso, recodifique:
 
 ```bash
 ffmpeg -i "entrada.mp4" -ss 00:00:08 -to 00:01:00 -c:v libx264 -c:a aac "saida.mp4"
 ```
 
-### Juntar varios videos (mesmo codec)
+#### Juntar vários vídeos (mesmo codec)
 
 Crie um arquivo `lista.txt`:
 
@@ -194,92 +381,67 @@ file 'video3.mp4'
 ffmpeg -f concat -safe 0 -i lista.txt -c copy "saida.mp4"
 ```
 
-Se os videos tiverem codecs diferentes, use filter_complex:
+Se os vídeos tiverem codecs diferentes, use filter_complex:
 
 ```bash
 ffmpeg -i v1.mp4 -i v2.mp4 -filter_complex "[0:v][0:a][1:v][1:a]concat=n=2:v=1:a=1[outv][outa]" -map "[outv]" -map "[outa]" saida.mp4
 ```
 
-### Redimensionar para 9:16 (Reels) com crop central
+#### Redimensionar para 9:16 (Reels) com corte central
 
 ```bash
 ffmpeg -i entrada.mp4 -vf "crop=ih*9/16:ih,scale=1080:1920" -c:a copy saida.mp4
 ```
 
-### Redimensionar para 1:1 (Feed)
+#### Redimensionar para 1:1 (Feed)
 
 ```bash
 ffmpeg -i entrada.mp4 -vf "crop=ih:ih,scale=1080:1080" -c:a copy saida.mp4
 ```
 
-### Redimensionar para 16:9 (YouTube) sem perder conteudo
+#### Redimensionar para 16:9 (YouTube) sem perder conteúdo
 
 ```bash
 ffmpeg -i entrada.mp4 -vf "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:black" saida.mp4
 ```
 
-### Transcricao automatica de audio com whisper.cpp
+#### Legenda a partir de um .srt pronto
 
-Usado quando o aluno nao tem `.srt` pronto e quer gerar as legendas automaticamente.
-
-**Pre-condicao:** whisper.cpp precisa estar instalado em `.claude/tools/whisper/`. Se nao estiver, rode a rotina de bootstrap da secao de pre-requisitos ANTES de tentar transcrever.
-
-**Pipeline:**
-
-1. Extrair audio do video em formato WAV 16kHz mono (formato exigido pelo whisper.cpp):
+Use o mesmo script da edição automática, que já queima no estilo de Reels e resolve os caminhos no Windows e no Mac. Copie o `.srt` do aluno para a pasta de trabalho com o nome `legendas.srt` e rode só o `renderizar` (sem `preparar`, então nada é cortado):
 
 ```bash
-ffmpeg -y -i entrada.mp4 -ar 16000 -ac 1 -c:a pcm_s16le audio.wav
+mkdir -p "meus-produtos/{ativo}/entregas/videos/temp_auto_{nome}"
+cp "CAMINHO_DO_SRT" "meus-produtos/{ativo}/entregas/videos/temp_auto_{nome}/legendas.srt"
+python3 scripts/video-edicao-automatica.py renderizar --video "CAMINHO_DO_VIDEO" --pasta "meus-produtos/{ativo}/entregas/videos/temp_auto_{nome}" --saida "meus-produtos/{ativo}/entregas/videos/{nome}_legendado.mp4" --queimar-legenda --estilo simples
 ```
 
-2. Rodar whisper-cli para gerar o `.srt` em portugues:
+Com `.srt` vindo de fora, prefira `--estilo simples`: as frases costumam ser longas para o destaque palavra por palavra. Se o aluno quer digitar a legenda, monte o `.srt` com ele (blocos curtos, com início e fim de cada frase) e siga o mesmo caminho.
 
-```bash
-.claude/tools/whisper/Release/whisper-cli.exe -m .claude/tools/whisper/models/ggml-small.bin -l pt -osrt -of legendas audio.wav
-```
-
-Isso gera `legendas.srt`. Para um video de ~3 min no modelo small, a transcricao leva 30 a 60 segundos.
-
-3. **Sempre salve uma copia do `.srt` junto com o video final** em `meus-produtos/{ativo}/entregas/videos/legendas_{nome-do-video}.srt`. Isso permite que o aluno edite manualmente caso alguma palavra tecnica saia errada e regere o video com as legendas corrigidas.
-
-4. Em Mac/Linux o binario e `whisper-cli` (sem `.exe`). Detecte o SO com `uname -s` e ajuste o caminho.
-
-### Adicionar legendas hardcoded (queimadas no video)
-
-```bash
-ffmpeg -i entrada.mp4 -vf "subtitles=legendas.srt:force_style='FontName=Arial,FontSize=20,PrimaryColour=&HFFFFFF&,OutlineColour=&H000000&,BorderStyle=1,Outline=2,Shadow=1,Alignment=2,MarginV=40'" -c:v libx264 -preset fast -crf 23 -c:a copy saida.mp4
-```
-
-Observacoes:
-- `Alignment=2` = centralizado no rodape
-- `MarginV=40` = afasta 40px do fundo (evita sobreposicao com logo do Instagram/TikTok)
-- Re-codifica o video (nao use `-c:v copy` aqui, o subtitles filter exige re-encode)
-
-### Adicionar musica de fundo (mixando com audio original)
+#### Adicionar música de fundo (mixando com áudio original)
 
 ```bash
 ffmpeg -i entrada.mp4 -i musica.mp3 -filter_complex "[1:a]volume=0.2[musica];[0:a][musica]amix=inputs=2:duration=first" -c:v copy saida.mp4
 ```
 
-### Substituir audio original por nova narracao
+#### Substituir áudio original por nova narração
 
 ```bash
 ffmpeg -i entrada.mp4 -i narracao.mp3 -map 0:v -map 1:a -c:v copy -shortest saida.mp4
 ```
 
-### Extrair apenas o audio
+#### Extrair apenas o áudio
 
 ```bash
 ffmpeg -i entrada.mp4 -vn -acodec libmp3lame -q:a 2 saida.mp3
 ```
 
-### Remover audio
+#### Remover áudio
 
 ```bash
 ffmpeg -i entrada.mp4 -an -c:v copy saida.mp4
 ```
 
-### Acelerar video (ex: 2x)
+#### Acelerar vídeo (ex: 2x)
 
 ```bash
 ffmpeg -i entrada.mp4 -filter_complex "[0:v]setpts=0.5*PTS[v];[0:a]atempo=2.0[a]" -map "[v]" -map "[a]" saida.mp4
@@ -287,48 +449,48 @@ ffmpeg -i entrada.mp4 -filter_complex "[0:v]setpts=0.5*PTS[v];[0:a]atempo=2.0[a]
 
 Para desacelerar 0.5x: `setpts=2.0*PTS` e `atempo=0.5`.
 
-### Comprimir (CRF balanceado)
+#### Comprimir (CRF balanceado)
 
 ```bash
 ffmpeg -i entrada.mp4 -c:v libx264 -crf 28 -preset medium -c:a aac -b:a 128k saida.mp4
 ```
 
-Valores de CRF: 18 (alta qualidade), 23 (padrao), 28 (media), 32 (baixa).
+Valores de CRF: 18 (alta qualidade), 23 (padrão), 28 (média), 32 (baixa).
 
-### Converter .mov para .mp4
+#### Converter .mov para .mp4
 
 ```bash
 ffmpeg -i entrada.mov -c:v libx264 -c:a aac saida.mp4
 ```
 
-### Extrair frames como imagens
+#### Extrair frames como imagens
 
 ```bash
 ffmpeg -i entrada.mp4 -vf "fps=1" frame_%04d.jpg
 ```
 
-Para extrair um frame especifico em um tempo exato:
+Para extrair um frame específico em um tempo exato:
 
 ```bash
 ffmpeg -ss 00:00:15 -i entrada.mp4 -vframes 1 frame.jpg
 ```
 
-### Adicionar logo/marca dagua
+#### Adicionar logo/marca d'água
 
 ```bash
 ffmpeg -i entrada.mp4 -i logo.png -filter_complex "overlay=W-w-20:20" -c:a copy saida.mp4
 ```
 
-Posicoes do overlay:
+Posições do overlay:
 - Canto superior esquerdo: `overlay=20:20`
 - Canto superior direito: `overlay=W-w-20:20`
 - Canto inferior esquerdo: `overlay=20:H-h-20`
 - Canto inferior direito: `overlay=W-w-20:H-h-20`
 - Centro: `overlay=(W-w)/2:(H-h)/2`
 
-### Efeitos visuais com FFmpeg
+#### Efeitos visuais com FFmpeg
 
-Obtenha a duracao do video antes de qualquer efeito:
+Obtenha a duração do vídeo antes de qualquer efeito:
 
 ```bash
 DUR=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "entrada.mp4")
@@ -342,7 +504,7 @@ ffmpeg -i "entrada.mp4" \
   -c:v libx264 -preset fast -crf 22 -c:a copy "saida.mp4"
 ```
 
-Observacoes: substitua `TEXTO AQUI` e `DURACAO_SEGUNDOS`. Para posicao no topo: `y=120`. Para base: `y=h-200`.
+Observações: substitua `TEXTO AQUI` e `DURACAO_SEGUNDOS`. Para posição no topo: `y=120`. Para base: `y=h-200`.
 
 **Lower third animado (nome + cargo):**
 
@@ -362,7 +524,7 @@ ffmpeg -i "entrada.mp4" \
   -c:v libx264 -preset fast -crf 22 -c:a copy "saida.mp4"
 ```
 
-**Color grade cool (tons frios, cinematico):**
+**Color grade cool (tons frios, cinematográfico):**
 
 ```bash
 ffmpeg -i "entrada.mp4" \
@@ -370,7 +532,7 @@ ffmpeg -i "entrada.mp4" \
   -c:v libx264 -preset fast -crf 22 -c:a copy "saida.mp4"
 ```
 
-**Progress bar de atencao (barra cresce conforme o video avanca):**
+**Progress bar de atenção (barra cresce conforme o vídeo avança):**
 
 ```bash
 DUR=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "entrada.mp4")
@@ -381,7 +543,7 @@ ffmpeg -i "entrada.mp4" \
 
 Substitua `HEXCOR` pela cor sem # (ex: `ff4444` para vermelho).
 
-**CTA final animado (aparece nos ultimos segundos):**
+**CTA final animado (aparece nos últimos segundos):**
 
 ```bash
 DUR=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "entrada.mp4")
@@ -396,15 +558,15 @@ ffmpeg -i "entrada.mp4" \
 ```bash
 # Suave
 ffmpeg -i "entrada.mp4" -vf "vignette=angle=PI/5:mode=forward" -c:v libx264 -preset fast -crf 22 -c:a copy "saida.mp4"
-# Media
+# Média
 ffmpeg -i "entrada.mp4" -vf "vignette=angle=PI/3:mode=forward" -c:v libx264 -preset fast -crf 22 -c:a copy "saida.mp4"
 # Forte
 ffmpeg -i "entrada.mp4" -vf "vignette=angle=PI/2:mode=forward" -c:v libx264 -preset fast -crf 22 -c:a copy "saida.mp4"
 ```
 
-**Combinando multiplos efeitos:**
+**Combinando múltiplos efeitos:**
 
-Encadeie os filtros com virgula dentro do mesmo `-vf`. Exemplo: color grade + vinheta + texto de gancho:
+Encadeie os filtros com vírgula dentro do mesmo `-vf`. Exemplo: color grade + vinheta + texto de gancho:
 
 ```bash
 ffmpeg -i "entrada.mp4" \
@@ -412,59 +574,55 @@ ffmpeg -i "entrada.mp4" \
   -c:v libx264 -preset fast -crf 22 -c:a copy "saida.mp4"
 ```
 
-Regra: coloque color grade primeiro, vinheta depois, drawtext por ultimo. Nunca mostre o comando FFmpeg cru ao aluno. Execute silenciosamente.
+Regra: coloque color grade primeiro, vinheta depois, drawtext por último. Nunca mostre o comando FFmpeg cru ao aluno. Execute em silêncio.
 
-Para efeitos mais avancados (contador animado, letras voando, cards de estatistica, confetti), use `/video-efeitos`.
+Para efeitos mais avançados (contador animado, letras voando, cards de estatística, confetti), use `/video-efeitos`.
 
----
+### Onde salvar
 
-## PASSO 4. Onde Salvar
-
-Sempre salve o video editado em `meus-produtos/{ativo}/entregas/videos/` com nome descritivo.
+Sempre salve o vídeo editado em `meus-produtos/{ativo}/entregas/videos/` com nome descritivo.
 
 Exemplos:
 - `reel_cortado_final.mp4`
 - `vsl_comprimido_30mb.mp4`
 - `anuncio_9x16_legendado.mp4`
 
-Crie a pasta se nao existir (`mkdir -p`).
+Crie a pasta se não existir (`mkdir -p`).
 
----
+### Entrega
 
-## PASSO 5. Entrega
-
-Apos executar com sucesso:
+Depois de executar com sucesso:
 
 1. Informe o caminho do arquivo final
-2. Mostre o tamanho do arquivo e a duracao (rode `ffprobe` ou `ffmpeg -i` para confirmar)
-3. Sugira o proximo passo baseado no contexto
+2. Mostre o tamanho do arquivo e a duração (rode `ffprobe` ou `ffmpeg -i` para confirmar)
+3. Sugira o próximo passo com base no contexto
 
 Exemplo:
 
 ```
-Pronto. Video editado salvo em:
-entregas/curso-tarot/videos/reel_final_9x16.mp4
+Pronto. Vídeo editado salvo em:
+C:\...\meus-produtos\curso-tarot\entregas\videos\reel_final_9x16.mp4
 
 Tamanho: 18 MB
-Duracao: 00:00:52
+Duração: 00:00:52
 Formato: 1080x1920 (9:16)
 
-Proximo passo sugerido:
-- `/copy-anuncio` para gerar a copy do anuncio que vai usar esse video
-- `/video-editar` para adicionar legendas, se ainda nao tem
+Próximo passo sugerido:
+- /copy-anuncio para gerar a copy do anúncio que vai usar esse vídeo
+- /video-editar para a edição automática da fala (legenda, erros e silêncios), se ainda não fez
 ```
 
 ---
 
 ## REGRAS DE QUALIDADE
 
-- **Nunca execute o FFmpeg sem confirmacao do aluno.** Mostre o resumo antes.
-- **Nunca sobrescreva o arquivo original.** Sempre gere um novo arquivo com sufixo (`_editado`, `_cortado`, `_9x16`).
-- **Se o comando falhar**, leia o erro do FFmpeg e explique em portugues simples o que deu errado. Ofereca uma alternativa.
-- **Nao mostre o comando FFmpeg cru ao aluno** (regra do projeto: nunca mostrar codigo). Execute silenciosamente e entregue o resultado.
-- **Para videos longos** (mais de 5 minutos), avise que a operacao pode demorar alguns minutos antes de rodar.
-- **Preserve qualidade** sempre que possivel usando `-c copy` quando a operacao nao exige re-codificacao.
+- **Nas OUTRAS EDIÇÕES, nunca execute sem confirmação do aluno.** Mostre o resumo antes. A edição automática da fala e a reedição pela referência são a exceção: geram direto e mostram o resumo na entrega.
+- **Nunca sobrescreva o arquivo original.** Sempre gere um novo arquivo com sufixo (`_editado`, `_cortado`, `_9x16`, `_legendado`).
+- **Se o comando falhar**, leia o erro e explique em português simples o que deu errado. Ofereça uma alternativa.
+- **Não mostre o comando FFmpeg cru nem a saída técnica do script ao aluno** (regra do projeto: nunca mostrar código). Traduza o resultado em linguagem simples.
+- **Para vídeos longos** (mais de 5 minutos), avise que a operação pode demorar alguns minutos antes de rodar.
+- **Preserve qualidade** sempre que possível usando `-c copy` quando a operação não exige recodificação.
 
 ---
 
-Inicie agora pelo **PASSO 1. Pergunta 1**. Peca o arquivo de entrada.
+Inicie agora pelo **PASSO 1**. Se o vídeo já veio junto com o comando, não pergunte nada: confira o arquivo e siga para a edição automática.
